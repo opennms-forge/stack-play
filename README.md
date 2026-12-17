@@ -48,7 +48,7 @@ A file in `etc/opennms.properties.d` has no effect, because the installer runs t
 
 `full-stack` separates storage and flow processing from Core:
 
-- **Time series**: Core writes metrics to VictoriaMetrics with the [Prometheus RemoteWrite plugin](https://github.com/OpenNMS/opennms-cortex-tss-plugin) and reads them back from there. It does not write RRD files.
+- **Time series**: Core writes metrics to VictoriaMetrics with the [Prometheus RemoteWrite plugin](https://github.com/OpenNMS-Plugins/opennms-prometheus-remotewrite-plugin) and reads them back from there. It does not write RRD files.
 - **Flows**: Minion receives flows on UDP port 4729 and sends them to Kafka. Sentinel consumes them and writes them to Elasticsearch. Core only queries them.
 
 The first start needs internet access.

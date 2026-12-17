@@ -37,8 +37,8 @@ services:
   tss-plugin:
     image: docker.io/alpine:3.25.1
     environment:
-      KAR_URL: https://github.com/OpenNMS/opennms-cortex-tss-plugin/releases/download/v2.0.6/opennms-cortex-tss-plugin.kar
-      KAR_SHA256: 4f96afa667296a7d82758fee866e5e1981c7c0d9b6293590c8bf74c9a9efe6f8
+      KAR_URL: https://github.com/OpenNMS-Plugins/opennms-prometheus-remotewrite-plugin/releases/download/v2.2.0/opennms-prometheus-remotewrite-plugin.kar
+      KAR_SHA256: 258e674214d5e13962c899c835b69a710b3b4cc93487544622241b96515cc97e
     volumes:
       - ./container-fs/horizon/opt/opennms/deploy:/deploy
     working_dir: /deploy
@@ -46,7 +46,7 @@ services:
       - sh
       - -ec
       - |
-        kar=opennms-cortex-tss-plugin.kar
+        kar=opennms-prometheus-remotewrite-plugin.kar
         verify() { echo "$$KAR_SHA256  $$1" | sha256sum -c -; }
         verify $$kar && exit 0
         wget -O $$kar.tmp "$$KAR_URL"
