@@ -24,7 +24,21 @@ jobs:
         with:
           persist-credentials: false
       - run: make check
-      - run: make test-smoke
+
+  test-smoke:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [docker, podman]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - if: matrix.engine == 'podman'
+        run: make install-podman-compose
+      - run: make test-smoke ENGINE=${{ matrix.engine }}
 
   changes:
     runs-on: ubuntu-24.04
@@ -47,24 +61,27 @@ jobs:
   smoke:
     needs: changes
     if: needs.changes.outputs.stacks != '[]'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         stack: ${{ fromJSON(needs.changes.outputs.stacks) }}
+        engine: [docker, podman]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+      - if: matrix.engine == 'podman'
+        run: make install-podman-compose
       - env:
           # Through the environment, because a pull request controls the directory names
           STACK: ${{ matrix.stack }}
-        run: make smoke STACK="$STACK"
+        run: make smoke STACK="$STACK" ENGINE=${{ matrix.engine }}
 
   # The one check to require on main. The smoke jobs change with every pull request.
   ci:
-    needs: [check, changes, smoke]
+    needs: [check, test-smoke, changes, smoke]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

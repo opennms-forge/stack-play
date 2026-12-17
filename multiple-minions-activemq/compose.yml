@@ -1,6 +1,7 @@
 ---
 x-minion: &minion
   image: docker.io/opennms/minion:37.0.0
+  cap_add: ["NET_RAW"]
   sysctls:
     net.ipv4.ping_group_range: "10001 10001"
   depends_on:
@@ -26,30 +27,11 @@ volumes:
   data-opennms-cfg: {}
 
 networks:
-  net-core:
-    ipam:
-      config:
-        - subnet: 192.168.1.0/24
-
-  net-transit:
-    ipam:
-      config:
-        - subnet: 10.1.1.0/24
-
-  net-minion-lo1:
-    ipam:
-      config:
-        - subnet: 192.168.10.0/24
-
-  net-minion-lo2:
-    ipam:
-      config:
-        - subnet: 192.168.20.0/24
-
-  net-minion-lo3:
-    ipam:
-      config:
-        - subnet: 192.168.30.0/24
+  net-core: {}
+  net-transit: {}
+  net-minion-lo1: {}
+  net-minion-lo2: {}
+  net-minion-lo3: {}
 
 services:
   database:
@@ -62,8 +44,7 @@ services:
       - data-postgres:/var/lib/postgresql
     command: ["postgres", "-N", "200"]
     networks:
-      net-core:
-        ipv4_address: 192.168.1.10
+      - net-core
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
       interval: 10s
@@ -72,6 +53,7 @@ services:
 
   horizon:
     image: docker.io/opennms/horizon:37.0.0
+    cap_add: ["NET_RAW"]
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:
@@ -92,13 +74,11 @@ services:
     volumes:
       - data-opennms:/opennms-data
       - data-opennms-cfg:/opt/opennms/etc
-      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy
-      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay
+      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy:z
+      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay:z
     networks:
-      net-core:
-        ipv4_address: 192.168.1.11
-      net-transit:
-        ipv4_address: 10.1.1.11
+      - net-core
+      - net-transit
     command: ["-s"]
     ports:
       - "8101:8101/tcp"
@@ -119,10 +99,8 @@ services:
       MINION_ID: minion-lo1-1
       MINION_LOCATION: location-1
     networks:
-      net-minion-lo1:
-        ipv4_address: 192.168.10.11
-      net-transit:
-        ipv4_address: 10.1.1.111
+      - net-minion-lo1
+      - net-transit
     ports:
       - "8111:8201/tcp"
 
@@ -133,10 +111,8 @@ services:
       MINION_ID: minion-lo1-2
       MINION_LOCATION: location-1
     networks:
-      net-minion-lo1:
-        ipv4_address: 192.168.10.12
-      net-transit:
-        ipv4_address: 10.1.1.112
+      - net-minion-lo1
+      - net-transit
     ports:
       - "8112:8201/tcp"
 
@@ -147,10 +123,8 @@ services:
       MINION_ID: minion-lo1-3
       MINION_LOCATION: location-1
     networks:
-      net-minion-lo1:
-        ipv4_address: 192.168.10.13
-      net-transit:
-        ipv4_address: 10.1.1.113
+      - net-minion-lo1
+      - net-transit
     ports:
       - "8113:8201/tcp"
 
@@ -161,10 +135,8 @@ services:
       MINION_ID: minion-lo2-1
       MINION_LOCATION: location-2
     networks:
-      net-minion-lo2:
-        ipv4_address: 192.168.20.11
-      net-transit:
-        ipv4_address: 10.1.1.121
+      - net-minion-lo2
+      - net-transit
     ports:
       - "8121:8201/tcp"
 
@@ -175,10 +147,8 @@ services:
       MINION_ID: minion-lo2-2
       MINION_LOCATION: location-2
     networks:
-      net-minion-lo2:
-        ipv4_address: 192.168.20.12
-      net-transit:
-        ipv4_address: 10.1.1.122
+      - net-minion-lo2
+      - net-transit
     ports:
       - "8122:8201/tcp"
 
@@ -189,9 +159,7 @@ services:
       MINION_ID: minion-lo3-1
       MINION_LOCATION: location-3
     networks:
-      net-minion-lo3:
-        ipv4_address: 192.168.30.11
-      net-transit:
-        ipv4_address: 10.1.1.131
+      - net-minion-lo3
+      - net-transit
     ports:
       - "8131:8201/tcp"

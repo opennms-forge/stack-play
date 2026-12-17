@@ -2,10 +2,6 @@
 .*.swp
 compose.override.yml
 
-# Downloaded by the tss-plugin services
-full-stack/container-fs/horizon/opt/opennms/deploy/*.kar*
-minimal-horizon-cortex/container-fs/horizon/opt/opennms/deploy/*.kar*
-
 # AI tools
 _bmad-output/
 _bmad/

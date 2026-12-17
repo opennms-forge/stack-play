@@ -44,6 +44,7 @@ services:
 
   horizon:
     image: docker.io/opennms/horizon:37.0.0
+    cap_add: ["NET_RAW"]
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:
@@ -66,13 +67,13 @@ services:
     volumes:
       - data-opennms:/opennms-data
       - data-opennms-cfg:/opt/opennms/etc
-      - ./container-fs/opt/opennms/deploy:/opt/opennms/deploy
-      - ./container-fs/opt/opennms-overlay:/opt/opennms-overlay
+      - ./container-fs/opt/opennms/deploy:/opt/opennms/deploy:z
+      - ./container-fs/opt/opennms-overlay:/opt/opennms-overlay:z
     command: ["-s"]
     ports:
       - "8101:8101/tcp"
       - "8980:8980/tcp"
-      - "162:1162/udp"
+      - "1162:1162/udp"
       - "9999:9999/udp"
     healthcheck:
       test: ["CMD", "curl", "-fsI", "http://localhost:8980/opennms/login.jsp"]
@@ -92,7 +93,7 @@ services:
       GF_PLUGINS_PREINSTALL_SYNC: opennms-opennms-app
     volumes:
       - data-grafana:/var/lib/grafana
-      - ./container-fs/gf-provisioning:/etc/grafana/provisioning
+      - ./container-fs/gf-provisioning:/etc/grafana/provisioning:z
     ports:
       - "3000:3000/tcp"
 

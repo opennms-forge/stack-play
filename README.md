@@ -1,11 +1,18 @@
 # stack-play
 
+[![ci](https://github.com/opennms-forge/stack-play/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/opennms-forge/stack-play/actions/workflows/ci.yml?query=branch%3Amain)
+[![OpenNMS](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fopennms-forge%2Fstack-play%2Fmain%2Ffull-stack%2Fcompose.yml&search=opennms%2Fhorizon%3A(%5CS%2B)&replace=%241&label=OpenNMS)](full-stack/compose.yml)
+[![PostgreSQL](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fopennms-forge%2Fstack-play%2Fmain%2Ffull-stack%2Fcompose.yml&search=docker.io%2Fpostgres%3A(%5CS%2B)&replace=%241&label=PostgreSQL)](full-stack/compose.yml)
+[![Grafana](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fopennms-forge%2Fstack-play%2Fmain%2Ffull-stack%2Fcompose.yml&search=grafana%2Fgrafana%3A(%5CS%2B)&replace=%241&label=Grafana)](full-stack/compose.yml)
+[![Elasticsearch](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fopennms-forge%2Fstack-play%2Fmain%2Ffull-stack%2Fcompose.yml&search=elasticsearch%2Felasticsearch%3A(%5CS%2B)&replace=%241&label=Elasticsearch)](full-stack/compose.yml)
+[![Kafka](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fopennms-forge%2Fstack-play%2Fmain%2Ffull-stack%2Fcompose.yml&search=apache%2Fkafka%3A(%5CS%2B)&replace=%241&label=Kafka)](full-stack/compose.yml)
+
 Docker Compose stacks for local labs and for trying things out.
 They cover the basics to get a stack up and running and are not meant for production.
 
 ## Usage
 
-You need Docker with the Compose plugin v2 or later.
+You need Docker with the Compose plugin v2 or later, or [Podman](#podman).
 Each directory is a self-contained stack.
 Change into it and start it:
 
@@ -18,6 +25,35 @@ The web UI is available at <http://localhost:8980/opennms> with the login `admin
 Stacks publish the same host ports, so run one at a time.
 
 Remove a stack including its data with `docker compose down -v`.
+
+## Podman
+
+The stacks also run with rootless Podman and SELinux in enforcing mode.
+You need `podman-compose`, which is in EPEL for CentOS Stream and RHEL.
+Start a stack as a regular user:
+
+```bash
+cd minimal-horizon
+podman-compose up -d
+```
+
+The command returns when the last container has started, which can be before it is healthy.
+Check the status with `podman ps -a`.
+
+The containers stop when you log out.
+Run `loginctl enable-linger` once to keep them running.
+
+If the command does not return, it waits for a container that did not become healthy or could not be created.
+Run `podman ps -a` in a second terminal:
+
+- An unhealthy container is listed. Read its log with `podman logs <name>`.
+- A container that is missing could not be created, for example because its image could not be pulled. The error is in the output of `podman-compose up`.
+
+Rootless Podman replaces the sender address of incoming traps, syslog messages and flows with an internal one.
+Horizon then cannot assign them to the node that sent them.
+Use Docker if you send data from real devices.
+
+Remove a stack including its data with `podman-compose down -v`.
 
 ## Versions
 
@@ -51,9 +87,7 @@ A file in `etc/opennms.properties.d` has no effect, because the installer runs t
 - **Time series**: Core writes metrics to VictoriaMetrics with the [Prometheus RemoteWrite plugin](https://github.com/OpenNMS-Plugins/opennms-prometheus-remotewrite-plugin) and reads them back from there. It does not write RRD files.
 - **Flows**: Minion receives flows on UDP port 4729 and sends them to Kafka. Sentinel consumes them and writes them to Elasticsearch. Core only queries them.
 
-The first start needs internet access.
-The `tss-plugin` service downloads the plugin, verifies its checksum and stores it in `container-fs/horizon/opt/opennms/deploy`.
-To update the plugin, delete that file and change `KAR_URL` and `KAR_SHA256` in `compose.yml`.
+The plugin ships with Horizon since 37.0.0 and only has to be enabled, which `etc/featuresBoot.d/prometheus-remotewrite.boot` in the overlay does.
 
 Minion accepts NetFlow v5, NetFlow v9, IPFIX and sFlow.
 Sentinel has one adapter file per protocol in `container-fs/sentinel/etc-overlay`.
@@ -74,6 +108,14 @@ Horizon and Minion 37 no longer read `horizon-config.yaml` and `minion-config.ya
 Minion refuses to start if `minion-config.yaml` is mounted.
 Use environment variables or files in the `etc` overlay directory instead.
 
+SNMP traps and syslog use host ports above 1024, because rootless Podman cannot publish lower ones.
+In `grafana-flow-stack`, `minimal-flows` and `minimal-minion-grpc`, the trap port changed from 162 to 1162.
+In `minimal-minion-grpc`, the syslog port changed from 514 to 1514.
+Change the port on devices that send to these stacks.
+
+`full-stack` and `minimal-horizon-cortex` no longer download the RemoteWrite plugin, because it ships with Horizon.
+Delete the downloaded `*.kar` file in `container-fs/horizon/opt/opennms/deploy`.
+
 ## Checks
 
 Validate all Compose files:
@@ -88,9 +130,12 @@ Start one stack, check that it becomes healthy and stays up, and remove it again
 make smoke STACK=minimal-horizon
 ```
 
+Add `ENGINE=podman` to do the same with Podman.
+
 Stop other stacks first, because they publish the same host ports.
-For each pull request, GitHub Actions starts the stacks it changes.
+For each pull request, GitHub Actions starts the stacks it changes, once with Docker and once with Podman.
 `standalone-minion` is the exception, because it needs a Core to connect to.
+The runners do not use SELinux, so a bind mount without `:z` passes there.
 
 ## Use a different image
 

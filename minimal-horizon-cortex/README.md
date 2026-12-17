@@ -2,9 +2,7 @@
 
 Start the stack with `docker compose up -d`.
 
-The first start needs internet access.
-The `tss-plugin` service downloads the [Prometheus RemoteWrite plugin](https://github.com/OpenNMS-Plugins/opennms-prometheus-remotewrite-plugin) and verifies its checksum.
-Core uses it to write metrics to Cortex and to read them back.
+Core writes metrics to Cortex and reads them back with the [Prometheus RemoteWrite plugin](https://github.com/OpenNMS-Plugins/opennms-prometheus-remotewrite-plugin), which ships with Horizon since 37.0.0.
 
 List the metrics that arrived in Cortex:
 

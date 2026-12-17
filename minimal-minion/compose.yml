@@ -22,6 +22,7 @@ services:
 
   horizon:
     image: docker.io/opennms/horizon:37.0.0
+    cap_add: ["NET_RAW"]
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:
@@ -42,8 +43,8 @@ services:
     volumes:
       - data-opennms:/opennms-data
       - data-opennms-cfg:/opt/opennms/etc
-      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy
-      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay
+      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy:z
+      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay:z
     command: ["-s"]
     ports:
       - "8101:8101/tcp"
@@ -59,6 +60,7 @@ services:
 
   minion:
     image: docker.io/opennms/minion:37.0.0
+    cap_add: ["NET_RAW"]
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:

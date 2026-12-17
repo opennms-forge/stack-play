@@ -11,7 +11,7 @@ services:
     image: docker.io/cortexproject/cortex:v1.13.0
     volumes:
       - data-cortex:/tmp/cortex
-      - ./container-fs/cortex/single-process-config.yaml:/etc/single-process-config.yaml
+      - ./container-fs/cortex/single-process-config.yaml:/etc/single-process-config.yaml:z
     command: ["-config.file=/etc/single-process-config.yaml"]
     ports:
       - "9009:9009/tcp"
@@ -32,29 +32,9 @@ services:
       timeout: 5s
       retries: 10
 
-  # One-shot: downloads the plugin that lets Core write to Cortex. Horizon stops if it is missing.
-  # Skips the download when the file is already there.
-  tss-plugin:
-    image: docker.io/alpine:3.25.1
-    environment:
-      KAR_URL: https://github.com/OpenNMS-Plugins/opennms-prometheus-remotewrite-plugin/releases/download/v2.2.0/opennms-prometheus-remotewrite-plugin.kar
-      KAR_SHA256: 258e674214d5e13962c899c835b69a710b3b4cc93487544622241b96515cc97e
-    volumes:
-      - ./container-fs/horizon/opt/opennms/deploy:/deploy
-    working_dir: /deploy
-    command:
-      - sh
-      - -ec
-      - |
-        kar=opennms-prometheus-remotewrite-plugin.kar
-        verify() { echo "$$KAR_SHA256  $$1" | sha256sum -c -; }
-        verify $$kar && exit 0
-        wget -O $$kar.tmp "$$KAR_URL"
-        verify $$kar.tmp
-        mv $$kar.tmp $$kar
-
   horizon:
     image: docker.io/opennms/horizon:37.0.0
+    cap_add: ["NET_RAW"]
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:
@@ -62,8 +42,6 @@ services:
         condition: service_healthy
       cortex:
         condition: service_started
-      tss-plugin:
-        condition: service_completed_successfully
     environment:
       TZ: ${TIMEZONE:-UTC}
       POSTGRES_HOST: database
@@ -80,8 +58,8 @@ services:
     volumes:
       - data-opennms:/opennms-data
       - data-opennms-cfg:/opt/opennms/etc
-      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy
-      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay
+      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy:z
+      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay:z
     command: ["-s"]
     ports:
       - "8101:8101/tcp"
@@ -102,6 +80,6 @@ services:
       GF_PLUGINS_PREINSTALL_SYNC: opennms-opennms-app
     volumes:
       - data-grafana:/var/lib/grafana
-      - ./container-fs/grafana/opennms-app.yaml:/etc/grafana/provisioning/plugins/opennms-app.yaml
+      - ./container-fs/grafana/opennms-app.yaml:/etc/grafana/provisioning/plugins/opennms-app.yaml:z
     ports:
       - "3000:3000/tcp"

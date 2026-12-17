@@ -15,10 +15,14 @@ changed-stacks: ## Print the stacks changed since BASE as JSON
 	@scripts/changed-stacks.sh "$$BASE"
 
 .PHONY: smoke
-smoke: ## Start STACK, check that it stays up, and remove it
-	@test -n "$$STACK" || { echo "usage: make smoke STACK=<dir>" >&2; exit 1; }
+smoke: ## Start STACK with ENGINE (docker or podman), check that it stays up, and remove it
+	@test -n "$$STACK" || { echo "usage: make smoke STACK=<dir> [ENGINE=docker|podman]" >&2; exit 1; }
 	scripts/smoke.sh "$$STACK"
 
 .PHONY: test-smoke
-test-smoke: ## Test the smoke test itself
+test-smoke: ## Test the smoke test itself with ENGINE
 	tests/smoke.sh
+
+.PHONY: install-podman-compose
+install-podman-compose: ## Install podman-compose in the version that EPEL 10 ships
+	pipx install podman-compose==1.5.0

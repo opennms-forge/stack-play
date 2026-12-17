@@ -81,29 +81,9 @@ services:
       timeout: 5s
       retries: 10
 
-  # One-shot: downloads the plugin that lets Core write to VictoriaMetrics.
-  # Skips the download when the file is already there.
-  tss-plugin:
-    image: docker.io/alpine:3.25.1
-    environment:
-      KAR_URL: https://github.com/OpenNMS-Plugins/opennms-prometheus-remotewrite-plugin/releases/download/v2.2.0/opennms-prometheus-remotewrite-plugin.kar
-      KAR_SHA256: 258e674214d5e13962c899c835b69a710b3b4cc93487544622241b96515cc97e
-    volumes:
-      - ./container-fs/horizon/opt/opennms/deploy:/deploy
-    working_dir: /deploy
-    command:
-      - sh
-      - -ec
-      - |
-        kar=opennms-prometheus-remotewrite-plugin.kar
-        verify() { echo "$$KAR_SHA256  $$1" | sha256sum -c -; }
-        verify $$kar && exit 0
-        wget -O $$kar.tmp "$$KAR_URL"
-        verify $$kar.tmp
-        mv $$kar.tmp $$kar
-
   horizon:
     image: docker.io/opennms/horizon:37.0.0
+    cap_add: ["NET_RAW"]
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:
@@ -115,8 +95,6 @@ services:
         condition: service_healthy
       victoriametrics:
         condition: service_healthy
-      tss-plugin:
-        condition: service_completed_successfully
     environment:
       TZ: ${TIMEZONE:-UTC}
       POSTGRES_HOST: database
@@ -135,8 +113,8 @@ services:
     volumes:
       - data-opennms:/opennms-data
       - data-opennms-cfg:/opt/opennms/etc
-      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy
-      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay
+      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy:z
+      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay:z
     command: ["-s"]
     ports:
       - "8101:8101/tcp"
@@ -151,6 +129,7 @@ services:
 
   minion:
     image: docker.io/opennms/minion:37.0.0
+    cap_add: ["NET_RAW"]
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:
@@ -181,6 +160,7 @@ services:
 
   sentinel:
     image: docker.io/opennms/sentinel:37.0.0
+    cap_add: ["NET_RAW"]
     depends_on:
       broker:
         condition: service_healthy
@@ -205,7 +185,7 @@ services:
       POSTGRES_PASSWORD: opennms
       POSTGRES_DB: opennms
     volumes:
-      - ./container-fs/sentinel/etc-overlay:/opt/sentinel-etc-overlay
+      - ./container-fs/sentinel/etc-overlay:/opt/sentinel-etc-overlay:z
     command: ["-f"]
     healthcheck:
       test: ["CMD", "/health.sh"]
