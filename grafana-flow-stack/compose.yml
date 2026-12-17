@@ -6,7 +6,7 @@ volumes:
 
 services:
   database:
-    image: postgres:19
+    image: postgres:19.0
     environment:
       TZ: UTC
       POSTGRES_USER: postgres

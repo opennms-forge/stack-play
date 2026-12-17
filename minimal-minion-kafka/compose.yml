@@ -6,7 +6,7 @@ volumes:
 
 services:
   database:
-    image: ${DOCKER_REGISTRY:-docker.io}/postgres:${POSTGRES_VERSION:-19}
+    image: ${DOCKER_REGISTRY:-docker.io}/postgres:${POSTGRES_VERSION:-19.0}
     environment:
       TZ: ${TIMEZONE:-America/New_York}
       POSTGRES_USER: postgres

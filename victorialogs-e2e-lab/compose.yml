@@ -2,7 +2,7 @@
 # See README.md for build and run instructions.
 services:
   database:
-    image: postgres:19
+    image: postgres:19.0
     environment:
       POSTGRES_PASSWORD: postgres
     healthcheck:
