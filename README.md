@@ -3,8 +3,6 @@
 Docker Compose stacks for local labs and for trying things out.
 They cover the basics to get a stack up and running and are not meant for production.
 
-For production-ready deployments with Kubernetes, see [OpenNMS Kubernetes](https://github.com/OpenNMS/opennms-drift-kubernetes).
-
 ## Usage
 
 You need Docker with the Compose plugin v2 or later.
