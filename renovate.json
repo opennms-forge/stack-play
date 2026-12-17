@@ -1,0 +1,42 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigestsToSemver"],
+  "enabledManagers": ["docker-compose", "github-actions", "custom.regex"],
+  "dependencyDashboard": { "enabled": true },
+  "labels": ["dependencies"],
+  "schedule": ["* * * * 3"],
+  "packageRules": [
+    {
+      "groupName": "OpenNMS",
+      "matchPackageNames": ["/(^|\\/)opennms\\/(horizon|minion|sentinel)$/"]
+    },
+    {
+      "groupName": "Elastic Stack",
+      "matchPackageNames": [
+        "docker.elastic.co/elasticsearch/elasticsearch",
+        "docker.elastic.co/kibana/kibana"
+      ]
+    },
+    {
+      "groupName": "Grafana",
+      "matchPackageNames": ["/(^|\\/)grafana\\/grafana$/"]
+    },
+    {
+      "description": "The stacks set opennms.postgresql.maxVersion=20, so Horizon rejects PostgreSQL 20. Raise both together.",
+      "groupName": "PostgreSQL",
+      "matchPackageNames": ["/(^|\\/)postgres$/"],
+      "allowedVersions": "<20"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The plugin that full-stack downloads. Updates the URL and its checksum together.",
+      "managerFilePatterns": ["/(^|/)compose\\.yml$/"],
+      "matchStrings": [
+        "KAR_URL: https://github\\.com/(?<depName>[^/]+/[^/]+)/releases/download/(?<currentValue>v[\\d.]+)/\\S+\\s+KAR_SHA256: (?<currentDigest>[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "github-release-attachments"
+    }
+  ]
+}

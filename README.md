@@ -21,11 +21,12 @@ Remove a stack including its data with `docker compose down -v`.
 
 ## Versions
 
-The stacks run OpenNMS Horizon, Minion and Sentinel 37.0.0 with PostgreSQL 19.
+The stacks run OpenNMS Horizon, Minion and Sentinel with PostgreSQL 19.
 The exception is `minimal-bmp`, which uses PostgreSQL 18 because TimescaleDB has no PostgreSQL 19 image yet.
 
 Each `compose.yml` pins its container images to exact version tags.
 To run a different version, change the tag there or [override it](#use-a-different-image).
+Renovate opens pull requests for new versions every Wednesday.
 
 The containers use the time zone UTC.
 Set `TIMEZONE` to change it, except in `grafana-flow-stack`, which is fixed to UTC:
@@ -47,7 +48,7 @@ A file in `etc/opennms.properties.d` has no effect, because the installer runs t
 
 `full-stack` separates storage and flow processing from Core:
 
-- **Time series**: Core writes metrics to VictoriaMetrics with the [Prometheus RemoteWrite plugin](https://github.com/OpenNMS/opennms-cortex-tss-plugin) and reads them back from there. It does not write RRD files.
+- **Time series**: Core writes metrics to VictoriaMetrics with the [Prometheus RemoteWrite plugin](https://github.com/OpenNMS-Plugins/opennms-prometheus-remotewrite-plugin) and reads them back from there. It does not write RRD files.
 - **Flows**: Minion receives flows on UDP port 4729 and sends them to Kafka. Sentinel consumes them and writes them to Elasticsearch. Core only queries them.
 
 The first start needs internet access.
@@ -72,6 +73,24 @@ If you need the data, export the database with `pg_dump` from the old stack firs
 Horizon and Minion 37 no longer read `horizon-config.yaml` and `minion-config.yaml`.
 Minion refuses to start if `minion-config.yaml` is mounted.
 Use environment variables or files in the `etc` overlay directory instead.
+
+## Checks
+
+Validate all Compose files:
+
+```bash
+make check
+```
+
+Start one stack, check that it becomes healthy and stays up, and remove it again:
+
+```bash
+make smoke STACK=minimal-horizon
+```
+
+Stop other stacks first, because they publish the same host ports.
+For each pull request, GitHub Actions starts the stacks it changes.
+`standalone-minion` is the exception, because it needs a Core to connect to.
 
 ## Use a different image
 
