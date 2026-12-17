@@ -115,3 +115,16 @@ services:
       timeout: 10s
       retries: 20
       start_period: 1m
+
+  # Sends test flows to Core. Start it with: docker compose run --rm flow-test
+  flow-test:
+    image: docker.io/python:3.15.3-alpine3.25
+    profiles: ["flow-test"]
+    depends_on:
+      core:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+    volumes:
+      - ./flow-test:/flow-test:z
+    command: ["python", "-u", "/flow-test/send_flows.py"]

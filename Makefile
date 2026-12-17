@@ -9,6 +9,7 @@ check: ## Validate every Compose file and the scripts
 	done
 	shellcheck -S warning scripts/*.sh tests/*.sh
 	tests/changed-stacks.sh
+	tests/send-flows.py
 
 .PHONY: changed-stacks
 changed-stacks: ## Print the stacks changed since BASE as JSON
