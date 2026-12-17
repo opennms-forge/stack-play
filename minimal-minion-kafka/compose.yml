@@ -8,7 +8,7 @@ services:
   database:
     image: docker.io/postgres:19.0
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
@@ -23,7 +23,7 @@ services:
   kafka:
     image: docker.io/apache/kafka:4.3.2
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
@@ -48,7 +48,7 @@ services:
       kafka:
         condition: service_healthy
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       KAFKA_CLUSTERS_0_NAME: onms-stack-play
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
     ports:
@@ -64,7 +64,7 @@ services:
       kafka:
         condition: service_healthy
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       POSTGRES_HOST: database
       POSTGRES_PORT: 5432
       POSTGRES_USER: postgres
@@ -100,7 +100,7 @@ services:
       kafka:
         condition: service_healthy
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       JAVA_MIN_MEM: 512M
       JAVA_MAX_MEM: 2048M
       MINION_ID: minion-01

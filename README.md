@@ -32,8 +32,8 @@ Two stacks differ:
 Each `compose.yml` pins its container images to exact version tags.
 To run a different version, change the tag there or [override it](#use-a-different-image).
 
-The containers use the time zone `America/New_York`, except in `grafana-flow-stack` and `victorialogs-e2e-lab`.
-Set `TIMEZONE` to change it:
+The containers use the time zone UTC.
+Set `TIMEZONE` to change it, except in `grafana-flow-stack` and `victorialogs-e2e-lab`, which are fixed to UTC:
 
 ```bash
 TIMEZONE=Europe/Berlin docker compose up -d

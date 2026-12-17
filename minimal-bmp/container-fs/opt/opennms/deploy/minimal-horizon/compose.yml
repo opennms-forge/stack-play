@@ -9,7 +9,7 @@ services:
   database:
     image: docker.io/timescale/timescaledb:2.32.3-pg18
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
@@ -29,7 +29,7 @@ services:
       database:
         condition: service_healthy
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       POSTGRES_HOST: database
       POSTGRES_PORT: 5432
       POSTGRES_USER: postgres

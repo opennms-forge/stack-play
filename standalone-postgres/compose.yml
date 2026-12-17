@@ -6,7 +6,7 @@ services:
   database:
     image: docker.io/postgres:19.0
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:

@@ -15,7 +15,7 @@ x-minion: &minion
     start_period: 3m
 
 x-minion-env: &minion-env
-  TZ: ${TIMEZONE:-America/New_York}
+  TZ: ${TIMEZONE:-UTC}
   JAVA_MIN_MEM: 512M
   JAVA_MAX_MEM: 2048M
   OPENNMS_BROKER_URL: failover:tcp://horizon:61616
@@ -55,7 +55,7 @@ services:
   database:
     image: docker.io/postgres:19.0
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
@@ -78,7 +78,7 @@ services:
       database:
         condition: service_healthy
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       POSTGRES_HOST: database
       POSTGRES_PORT: 5432
       POSTGRES_USER: postgres

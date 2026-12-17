@@ -7,7 +7,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       JAVA_MIN_MEM: 512M
       JAVA_MAX_MEM: 2048M
       MINION_ID: minion-01

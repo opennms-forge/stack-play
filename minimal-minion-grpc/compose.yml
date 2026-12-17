@@ -8,7 +8,7 @@ services:
   database:
     image: docker.io/postgres:19.0
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
@@ -28,7 +28,7 @@ services:
       database:
         condition: service_healthy
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       POSTGRES_HOST: database
       POSTGRES_PORT: 5432
       POSTGRES_USER: postgres
@@ -65,7 +65,7 @@ services:
       horizon:
         condition: service_healthy
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       JAVA_MIN_MEM: 512M
       JAVA_MAX_MEM: 2048M
       MINION_ID: minion-01

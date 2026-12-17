@@ -6,7 +6,7 @@ services:
   grafana:
     image: docker.io/grafana/grafana:13.3.3
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       GF_SECURITY_ADMIN_PASSWORD: mypass
       GF_PLUGINS_PREINSTALL_SYNC: opennms-opennms-app
     volumes:

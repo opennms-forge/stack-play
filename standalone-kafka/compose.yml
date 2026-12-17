@@ -3,7 +3,7 @@ services:
   broker:
     image: docker.io/apache/kafka:4.3.2
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@broker:29093
@@ -41,7 +41,7 @@ services:
       broker:
         condition: service_healthy
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       KAFKA_CLUSTERS_0_NAME: onms-kafka-standalone
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker:29092
     ports:

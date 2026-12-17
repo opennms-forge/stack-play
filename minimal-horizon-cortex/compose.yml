@@ -20,7 +20,7 @@ services:
   database:
     image: docker.io/postgres:19.0
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
@@ -42,7 +42,7 @@ services:
       cortex:
         condition: service_started
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       POSTGRES_HOST: database
       POSTGRES_PORT: 5432
       POSTGRES_USER: postgres
@@ -74,7 +74,7 @@ services:
   grafana:
     image: docker.io/grafana/grafana:13.3.3
     environment:
-      TZ: ${TIMEZONE:-America/New_York}
+      TZ: ${TIMEZONE:-UTC}
       GF_SECURITY_ADMIN_PASSWORD: mypass
       GF_PLUGINS_PREINSTALL_SYNC: opennms-opennms-app
     volumes:
