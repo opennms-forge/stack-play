@@ -120,9 +120,12 @@ Start one stack, check that it becomes healthy and stays up, and remove it again
 make smoke STACK=minimal-horizon
 ```
 
+Add `ENGINE=podman` to do the same with Podman.
+
 Stop other stacks first, because they publish the same host ports.
-For each pull request, GitHub Actions starts the stacks it changes.
+For each pull request, GitHub Actions starts the stacks it changes, once with Docker and once with Podman.
 `standalone-minion` is the exception, because it needs a Core to connect to.
+The runners do not use SELinux, so a bind mount without `:z` passes there.
 
 ## Use a different image
 

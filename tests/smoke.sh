@@ -2,8 +2,16 @@
 # Copyright 2026 Ronny Trommer <ronny@no42.org>
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Tests scripts/smoke.sh with small stacks. Needs Docker.
+# Tests scripts/smoke.sh with small stacks.
+#
+# ENGINE: docker or podman, default docker
 set -euo pipefail
+
+export ENGINE="${ENGINE:-docker}"
+case "$ENGINE" in
+  docker) compose=(docker compose) app=/stack-play-smoke-app-1 ;;
+  podman) compose=(podman-compose) app="stack-play-smoke_app_1" ;;
+esac
 
 smoke="$(cd "$(dirname "$0")/.." && pwd)/scripts/smoke.sh"
 project=com.docker.compose.project
@@ -12,7 +20,7 @@ bystander="$work/bystander-$$"
 export SETTLE_SECONDS=10
 
 cleanup() {
-  [ ! -f "$bystander/compose.yml" ] || docker compose -f "$bystander/compose.yml" down -v -t 0 2> /dev/null
+  [ ! -f "$bystander/compose.yml" ] || "${compose[@]}" -f "$bystander/compose.yml" down -v -t 0 2> /dev/null
   rm -rf "$work"
 }
 trap cleanup EXIT
@@ -34,10 +42,10 @@ expect() {
   if ! grep -qF -- "${4:-}" "$work/log"; then
     fail "$1: output does not contain '$4'"
   fi
-  if [ -n "$(docker ps -aq --filter "label=$project=stack-play-smoke")" ]; then
+  if [ -n "$("$ENGINE" ps -aq --filter "label=$project=stack-play-smoke")" ]; then
     fail "$1: containers left behind"
   fi
-  if [ -n "$(docker volume ls -q --filter "label=$project=stack-play-smoke")" ]; then
+  if [ -n "$("$ENGINE" volume ls -q --filter "label=$project=stack-play-smoke")" ]; then
     fail "$1: volumes left behind"
   fi
 }
@@ -59,14 +67,14 @@ services:
     volumes:
       - data:/data
 YML
-docker compose -f "$bystander/compose.yml" up -d 2> /dev/null
+"${compose[@]}" -f "$bystander/compose.yml" up -d 2> /dev/null
 
 expect healthy 0 "$bystander"
 
 # The same stack under its default project name must survive the smoke test
 name="$(basename "$bystander")"
-[ -n "$(docker ps -q --filter "label=$project=$name")" ] || fail "bystander: container is gone"
-[ -n "$(docker volume ls -q --filter "label=$project=$name")" ] || fail "bystander: volume is gone"
+[ -n "$("$ENGINE" ps -q --filter "label=$project=$name")" ] || fail "bystander: container is gone"
+[ -n "$("$ENGINE" volume ls -q --filter "label=$project=$name")" ] || fail "bystander: volume is gone"
 
 stack one-shot <<'YML'
 services:
@@ -89,7 +97,7 @@ services:
     image: docker.io/alpine:3.25.1
     command: ["sh", "-c", "sleep 5; exit 1"]
 YML
-expect "late crash" 1 "$work/late-crash" "crashed containers: /stack-play-smoke-app-1"
+expect "late crash" 1 "$work/late-crash" "crashed containers: $app"
 
 stack crash-loop <<'YML'
 services:
@@ -98,7 +106,20 @@ services:
     restart: always
     command: ["sh", "-c", "sleep 5; exit 1"]
 YML
-expect "crash loop" 1 "$work/crash-loop" "crashed containers: /stack-play-smoke-app-1"
+expect "crash loop" 1 "$work/crash-loop" "crashed containers: $app"
+
+stack unhealthy <<'YML'
+services:
+  app:
+    image: docker.io/alpine:3.25.1
+    init: true
+    command: ["sleep", "300"]
+    healthcheck:
+      test: ["CMD", "false"]
+      interval: 2s
+      retries: 2
+YML
+expect unhealthy 1 "$work/unhealthy" "the stack did not become healthy"
 
 stack bad-tag <<'YML'
 services:
