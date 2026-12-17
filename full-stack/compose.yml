@@ -104,6 +104,7 @@ services:
 
   horizon:
     image: docker.io/opennms/horizon:37.0.0
+    cap_add: ["NET_RAW"]
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:
@@ -151,6 +152,7 @@ services:
 
   minion:
     image: docker.io/opennms/minion:37.0.0
+    cap_add: ["NET_RAW"]
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:
@@ -181,6 +183,7 @@ services:
 
   sentinel:
     image: docker.io/opennms/sentinel:37.0.0
+    cap_add: ["NET_RAW"]
     depends_on:
       broker:
         condition: service_healthy
