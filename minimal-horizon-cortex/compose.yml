@@ -8,7 +8,7 @@ volumes:
 
 services:
   cortex:
-    image: ${DOCKER_REGISTRY:-docker.io}/cortexproject/cortex:${CORTEX_VERSION:-v1.13.0}
+    image: docker.io/cortexproject/cortex:v1.13.0
     volumes:
       - data-cortex:/tmp/cortex
       - ./container-fs/cortex/single-process-config.yaml:/etc/single-process-config.yaml
@@ -18,7 +18,7 @@ services:
       - "9095:9095/tcp"
 
   database:
-    image: ${DOCKER_REGISTRY:-docker.io}/postgres:${POSTGRES_VERSION:-19.0}
+    image: docker.io/postgres:19.0
     environment:
       TZ: ${TIMEZONE:-America/New_York}
       POSTGRES_USER: postgres
@@ -33,7 +33,7 @@ services:
       retries: 10
 
   horizon:
-    image: ${DOCKER_REGISTRY:-docker.io}/${DOCKER_ORG:-opennms}/${HORIZON_OCI:-horizon}:${ONMS_VERSION:-37.0.0}
+    image: docker.io/opennms/horizon:37.0.0
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:
@@ -72,7 +72,7 @@ services:
       start_period: 5m
 
   grafana:
-    image: ${DOCKER_REGISTRY:-docker.io}/grafana/grafana:${GRAFANA_VERSION:-13.3.3}
+    image: docker.io/grafana/grafana:13.3.3
     environment:
       TZ: ${TIMEZONE:-America/New_York}
       GF_SECURITY_ADMIN_PASSWORD: mypass

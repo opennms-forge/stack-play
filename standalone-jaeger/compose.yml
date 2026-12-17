@@ -4,7 +4,7 @@ volumes:
 
 services:
   jaeger:
-    image: ${DOCKER_REGISTRY:-docker.io}/jaegertracing/all-in-one:${JAEGERTRACING_VERSION:-1.76.0}
+    image: docker.io/jaegertracing/all-in-one:1.76.0
     # The image runs as uid 10001, which cannot write to a new named volume
     user: root
     environment:

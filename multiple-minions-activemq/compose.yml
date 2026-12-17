@@ -1,6 +1,6 @@
 ---
 x-minion: &minion
-  image: ${DOCKER_REGISTRY:-docker.io}/${DOCKER_ORG:-opennms}/${MINION_OCI:-minion}:${ONMS_VERSION:-37.0.0}
+  image: docker.io/opennms/minion:37.0.0
   sysctls:
     net.ipv4.ping_group_range: "10001 10001"
   depends_on:
@@ -53,7 +53,7 @@ networks:
 
 services:
   database:
-    image: ${DOCKER_REGISTRY:-docker.io}/postgres:${POSTGRES_VERSION:-19.0}
+    image: docker.io/postgres:19.0
     environment:
       TZ: ${TIMEZONE:-America/New_York}
       POSTGRES_USER: postgres
@@ -71,7 +71,7 @@ services:
       retries: 10
 
   horizon:
-    image: ${DOCKER_REGISTRY:-docker.io}/${DOCKER_ORG:-opennms}/${HORIZON_OCI:-horizon}:${ONMS_VERSION:-37.0.0}
+    image: docker.io/opennms/horizon:37.0.0
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:

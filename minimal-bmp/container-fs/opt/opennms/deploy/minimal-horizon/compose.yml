@@ -7,7 +7,7 @@ volumes:
 services:
   # TimescaleDB has no PostgreSQL 19 image yet, so this stack stays on 18.
   database:
-    image: ${DOCKER_REGISTRY:-docker.io}/timescale/timescaledb:${TIMESCALEDB_VERSION:-2.32.3-pg18}
+    image: docker.io/timescale/timescaledb:2.32.3-pg18
     environment:
       TZ: ${TIMEZONE:-America/New_York}
       POSTGRES_USER: postgres
@@ -22,7 +22,7 @@ services:
       retries: 10
 
   horizon:
-    image: ${DOCKER_REGISTRY:-docker.io}/${DOCKER_ORG:-opennms}/${HORIZON_OCI:-horizon}:${ONMS_VERSION:-37.0.0}
+    image: docker.io/opennms/horizon:37.0.0
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:

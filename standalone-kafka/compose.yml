@@ -1,7 +1,7 @@
 ---
 services:
   broker:
-    image: ${DOCKER_REGISTRY:-docker.io}/apache/kafka:${KAFKA_VERSION:-4.3.2}
+    image: docker.io/apache/kafka:4.3.2
     environment:
       TZ: ${TIMEZONE:-America/New_York}
       KAFKA_NODE_ID: 1
@@ -36,7 +36,7 @@ services:
           memory: 2048M
 
   kafka-ui:
-    image: ghcr.io/kafbat/kafka-ui:${KAFKA_UI_VERSION:-v1.5.1}
+    image: ghcr.io/kafbat/kafka-ui:v1.5.1
     depends_on:
       broker:
         condition: service_healthy

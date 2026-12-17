@@ -4,7 +4,7 @@ volumes:
 
 services:
   activemq:
-    image: ${DOCKER_REGISTRY:-docker.io}/apache/activemq-classic:${ACTIVEMQ_VERSION:-5.19.2}
+    image: docker.io/apache/activemq-classic:5.19.2
     environment:
       TZ: ${TIMEZONE:-America/New_York}
     volumes:

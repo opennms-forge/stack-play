@@ -8,7 +8,7 @@ volumes:
 
 services:
   broker:
-    image: ${DOCKER_REGISTRY:-docker.io}/apache/kafka:${KAFKA_VERSION:-4.3.2}
+    image: docker.io/apache/kafka:4.3.2
     environment:
       TZ: ${TIMEZONE:-America/New_York}
       KAFKA_NODE_ID: 1
@@ -32,7 +32,7 @@ services:
       retries: 10
 
   database:
-    image: ${DOCKER_REGISTRY:-docker.io}/postgres:${POSTGRES_VERSION:-19.0}
+    image: docker.io/postgres:19.0
     environment:
       TZ: ${TIMEZONE:-America/New_York}
       POSTGRES_USER: postgres
@@ -47,7 +47,7 @@ services:
       retries: 10
 
   es01:
-    image: docker.elastic.co/elasticsearch/elasticsearch:${ELASTICSEARCH_VERSION:-8.18.2}
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.18.2
     environment:
       TZ: ${TIMEZONE:-America/New_York}
       discovery.type: single-node
@@ -66,7 +66,7 @@ services:
       start_period: 1m
 
   horizon:
-    image: ${DOCKER_REGISTRY:-docker.io}/${DOCKER_ORG:-opennms}/${HORIZON_OCI:-horizon}:${ONMS_VERSION:-37.0.0}
+    image: docker.io/opennms/horizon:37.0.0
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:
@@ -107,7 +107,7 @@ services:
       start_period: 5m
 
   minion:
-    image: ${DOCKER_REGISTRY:-docker.io}/${DOCKER_ORG:-opennms}/${MINION_OCI:-minion}:${ONMS_VERSION:-37.0.0}
+    image: docker.io/opennms/minion:37.0.0
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
     depends_on:
@@ -134,7 +134,7 @@ services:
       - "1514:1514/udp"
 
   grafana:
-    image: ${DOCKER_REGISTRY:-docker.io}/grafana/grafana:${GRAFANA_VERSION:-13.3.3}
+    image: docker.io/grafana/grafana:13.3.3
     depends_on:
       horizon:
         condition: service_healthy
@@ -148,7 +148,7 @@ services:
       - "3000:3000/tcp"
 
   kibana:
-    image: docker.elastic.co/kibana/kibana:${KIBANA_VERSION:-8.18.2}
+    image: docker.elastic.co/kibana/kibana:8.18.2
     depends_on:
       es01:
         condition: service_healthy

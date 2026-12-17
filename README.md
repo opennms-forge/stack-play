@@ -29,16 +29,14 @@ Two stacks differ:
 * `minimal-bmp` uses PostgreSQL 18, because TimescaleDB has no PostgreSQL 19 image yet.
 * `victorialogs-e2e-lab` needs a Horizon image built from a branch, see its [README](victorialogs-e2e-lab/README.md).
 
-Image tags are set as defaults in each `compose.yml` and can be changed with environment variables:
+Each `compose.yml` pins its container images to exact version tags.
+To run a different version, change the tag there or [override it](#use-a-different-image).
+
+The containers use the time zone `America/New_York`, except in `grafana-flow-stack` and `victorialogs-e2e-lab`.
+Set `TIMEZONE` to change it:
 
 ```bash
-ONMS_VERSION=bleeding docker compose up -d
-```
-
-To change several at once, edit `images-cfg.env` and pass it to Compose:
-
-```bash
-docker compose --env-file ../images-cfg.env up -d
+TIMEZONE=Europe/Berlin docker compose up -d
 ```
 
 ### PostgreSQL 19
@@ -66,7 +64,7 @@ Horizon and Minion 37 no longer read `horizon-config.yaml` and `minion-config.ya
 Minion refuses to start if `minion-config.yaml` is mounted.
 Use environment variables or files in the `etc` overlay directory instead.
 
-## Use a local image
+## Use a different image
 
 Use a `compose.override.yml` to customize a stack without changing `compose.yml`.
 This example runs an OCI image from the CircleCI pipeline instead of one from DockerHub.
