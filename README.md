@@ -73,6 +73,24 @@ Horizon and Minion 37 no longer read `horizon-config.yaml` and `minion-config.ya
 Minion refuses to start if `minion-config.yaml` is mounted.
 Use environment variables or files in the `etc` overlay directory instead.
 
+## Checks
+
+Validate all Compose files:
+
+```bash
+make check
+```
+
+Start one stack, check that it becomes healthy and stays up, and remove it again:
+
+```bash
+make smoke STACK=minimal-horizon
+```
+
+Stop other stacks first, because they publish the same host ports.
+For each pull request, GitHub Actions starts the stacks it changes.
+`standalone-minion` is the exception, because it needs a Core to connect to.
+
 ## Use a different image
 
 Use a `compose.override.yml` to customize a stack without changing `compose.yml`.
