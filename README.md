@@ -43,9 +43,6 @@ Check the status with `podman ps -a`.
 If the command does not return, a container it waits for did not become healthy.
 Find that container with `podman ps -a` in a second terminal and read its log with `podman logs <name>`.
 
-In `full-stack`, Horizon also starts when the plugin download failed, and then stores no metrics.
-`podman ps -a --filter name=tss-plugin` must show `Exited (0)`.
-
 Remove a stack including its data with `podman-compose down -v`.
 
 ## Versions
@@ -80,9 +77,7 @@ A file in `etc/opennms.properties.d` has no effect, because the installer runs t
 - **Time series**: Core writes metrics to VictoriaMetrics with the [Prometheus RemoteWrite plugin](https://github.com/OpenNMS-Plugins/opennms-prometheus-remotewrite-plugin) and reads them back from there. It does not write RRD files.
 - **Flows**: Minion receives flows on UDP port 4729 and sends them to Kafka. Sentinel consumes them and writes them to Elasticsearch. Core only queries them.
 
-The first start needs internet access.
-The `tss-plugin` service downloads the plugin, verifies its checksum and stores it in `container-fs/horizon/opt/opennms/deploy`.
-To update the plugin, delete that file and change `KAR_URL` and `KAR_SHA256` in `compose.yml`.
+The plugin ships with Horizon since 37.0.0 and only has to be enabled, which `etc/featuresBoot.d/prometheus-remotewrite.boot` in the overlay does.
 
 Minion accepts NetFlow v5, NetFlow v9, IPFIX and sFlow.
 Sentinel has one adapter file per protocol in `container-fs/sentinel/etc-overlay`.
@@ -107,6 +102,9 @@ SNMP traps and syslog use host ports above 1024, because rootless Podman cannot 
 In `grafana-flow-stack`, `minimal-flows` and `minimal-minion-grpc`, the trap port changed from 162 to 1162.
 In `minimal-minion-grpc`, the syslog port changed from 514 to 1514.
 Change the port on devices that send to these stacks.
+
+`full-stack` and `minimal-horizon-cortex` no longer download the RemoteWrite plugin, because it ships with Horizon.
+You can delete the downloaded `*.kar` file in `container-fs/horizon/opt/opennms/deploy`.
 
 ## Checks
 

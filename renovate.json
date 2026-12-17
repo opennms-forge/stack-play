@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigestsToSemver"],
-  "enabledManagers": ["docker-compose", "github-actions", "custom.regex"],
+  "enabledManagers": ["docker-compose", "github-actions"],
   "dependencyDashboard": { "enabled": true },
   "labels": ["dependencies"],
   "schedule": ["* * * * 3"],
@@ -26,17 +26,6 @@
       "groupName": "PostgreSQL",
       "matchPackageNames": ["/(^|\\/)postgres$/"],
       "allowedVersions": "<20"
-    }
-  ],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "description": "The plugin that full-stack downloads. Updates the URL and its checksum together.",
-      "managerFilePatterns": ["/(^|/)compose\\.yml$/"],
-      "matchStrings": [
-        "KAR_URL: https://github\\.com/(?<depName>[^/]+/[^/]+)/releases/download/(?<currentValue>v[\\d.]+)/\\S+\\s+KAR_SHA256: (?<currentDigest>[a-f0-9]{64})"
-      ],
-      "datasourceTemplate": "github-release-attachments"
     }
   ]
 }
