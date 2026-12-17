@@ -5,7 +5,7 @@ They cover the basics to get a stack up and running and are not meant for produc
 
 ## Usage
 
-You need Docker with the Compose plugin v2 or later.
+You need Docker with the Compose plugin v2 or later, or [Podman](#podman).
 Each directory is a self-contained stack.
 Change into it and start it:
 
@@ -18,6 +18,28 @@ The web UI is available at <http://localhost:8980/opennms> with the login `admin
 Stacks publish the same host ports, so run one at a time.
 
 Remove a stack including its data with `docker compose down -v`.
+
+## Podman
+
+The stacks also run with rootless Podman and SELinux in enforcing mode.
+You need `podman-compose`, which is in EPEL for CentOS Stream and RHEL.
+Start a stack as a regular user:
+
+```bash
+cd minimal-horizon
+podman-compose up -d
+```
+
+The command returns when the last container has started, which can be before it is healthy.
+Check the status with `podman ps -a`.
+
+If the command does not return, a container it waits for did not become healthy.
+Find that container with `podman ps -a` in a second terminal and read its log with `podman logs <name>`.
+
+In `full-stack`, Horizon also starts when the plugin download failed, and then stores no metrics.
+`podman ps -a --filter name=tss-plugin` must show `Exited (0)`.
+
+Remove a stack including its data with `podman-compose down -v`.
 
 ## Versions
 
@@ -73,6 +95,11 @@ If you need the data, export the database with `pg_dump` from the old stack firs
 Horizon and Minion 37 no longer read `horizon-config.yaml` and `minion-config.yaml`.
 Minion refuses to start if `minion-config.yaml` is mounted.
 Use environment variables or files in the `etc` overlay directory instead.
+
+SNMP traps and syslog use host ports above 1024, because rootless Podman cannot publish lower ones.
+In `grafana-flow-stack`, `minimal-flows` and `minimal-minion-grpc`, the trap port changed from 162 to 1162.
+In `minimal-minion-grpc`, the syslog port changed from 514 to 1514.
+Change the port on devices that send to these stacks.
 
 ## Checks
 
