@@ -84,7 +84,7 @@ services:
   # One-shot: downloads the plugin that lets Core write to VictoriaMetrics.
   # Skips the download when the file is already there.
   tss-plugin:
-    image: docker.io/alpine:3.25.1
+    image: docker.io/alpine:3.25.999
     environment:
       KAR_URL: https://github.com/OpenNMS/opennms-cortex-tss-plugin/releases/download/v2.2.0/opennms-prometheus-remotewrite-plugin.kar
       KAR_SHA256: 258e674214d5e13962c899c835b69a710b3b4cc93487544622241b96515cc97e
