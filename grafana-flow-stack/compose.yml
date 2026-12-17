@@ -6,7 +6,7 @@ volumes:
 
 services:
   database:
-    image: postgres:19.0
+    image: docker.io/postgres:19.0
     environment:
       TZ: UTC
       POSTGRES_USER: postgres
@@ -40,7 +40,7 @@ services:
       start_period: 1m
 
   core:
-    image: opennms/horizon:37.0.0
+    image: docker.io/opennms/horizon:37.0.0
     cap_add: ["NET_RAW"]
     sysctls:
       net.ipv4.ping_group_range: "10001 10001"
@@ -77,7 +77,7 @@ services:
       start_period: 5m
 
   grafana:
-    image: grafana/grafana:13.4.0
+    image: docker.io/grafana/grafana:13.4.0
     deploy:
       resources:
         limits:
