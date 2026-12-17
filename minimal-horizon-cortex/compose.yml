@@ -32,6 +32,27 @@ services:
       timeout: 5s
       retries: 10
 
+  # One-shot: downloads the plugin that lets Core write to Cortex. Horizon stops if it is missing.
+  # Skips the download when the file is already there.
+  tss-plugin:
+    image: docker.io/alpine:3.25.1
+    environment:
+      KAR_URL: https://github.com/OpenNMS/opennms-cortex-tss-plugin/releases/download/v2.0.6/opennms-cortex-tss-plugin.kar
+      KAR_SHA256: 4f96afa667296a7d82758fee866e5e1981c7c0d9b6293590c8bf74c9a9efe6f8
+    volumes:
+      - ./container-fs/horizon/opt/opennms/deploy:/deploy
+    working_dir: /deploy
+    command:
+      - sh
+      - -ec
+      - |
+        kar=opennms-cortex-tss-plugin.kar
+        verify() { echo "$$KAR_SHA256  $$1" | sha256sum -c -; }
+        verify $$kar && exit 0
+        wget -O $$kar.tmp "$$KAR_URL"
+        verify $$kar.tmp
+        mv $$kar.tmp $$kar
+
   horizon:
     image: docker.io/opennms/horizon:37.0.0
     sysctls:
@@ -41,6 +62,8 @@ services:
         condition: service_healthy
       cortex:
         condition: service_started
+      tss-plugin:
+        condition: service_completed_successfully
     environment:
       TZ: ${TIMEZONE:-UTC}
       POSTGRES_HOST: database

@@ -26,6 +26,12 @@
       "groupName": "PostgreSQL",
       "matchPackageNames": ["/(^|\\/)postgres$/"],
       "allowedVersions": "<20"
+    },
+    {
+      "description": "Releases after v2.0.6 do not include the Cortex plugin.",
+      "matchFileNames": ["minimal-horizon-cortex/compose.yml"],
+      "matchPackageNames": ["OpenNMS/opennms-cortex-tss-plugin"],
+      "enabled": false
     }
   ],
   "customManagers": [

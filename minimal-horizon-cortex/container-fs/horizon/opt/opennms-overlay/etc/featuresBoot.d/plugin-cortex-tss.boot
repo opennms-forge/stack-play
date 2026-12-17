@@ -1,1 +1,1 @@
-opennms-plugins-cortex-tss
+opennms-plugins-cortex-tss wait-for-kar=opennms-cortex-tss-plugin
