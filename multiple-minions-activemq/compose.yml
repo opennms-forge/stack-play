@@ -1,0 +1,197 @@
+---
+x-minion: &minion
+  image: docker.io/opennms/minion:37.0.0
+  sysctls:
+    net.ipv4.ping_group_range: "10001 10001"
+  depends_on:
+    horizon:
+      condition: service_healthy
+  command: ["-f"]
+  healthcheck:
+    test: ["CMD", "/health.sh"]
+    interval: 15s
+    timeout: 20s
+    retries: 10
+    start_period: 3m
+
+x-minion-env: &minion-env
+  TZ: ${TIMEZONE:-UTC}
+  JAVA_MIN_MEM: 512M
+  JAVA_MAX_MEM: 2048M
+  OPENNMS_BROKER_URL: failover:tcp://horizon:61616
+
+volumes:
+  data-postgres: {}
+  data-opennms: {}
+  data-opennms-cfg: {}
+
+networks:
+  net-core:
+    ipam:
+      config:
+        - subnet: 192.168.1.0/24
+
+  net-transit:
+    ipam:
+      config:
+        - subnet: 10.1.1.0/24
+
+  net-minion-lo1:
+    ipam:
+      config:
+        - subnet: 192.168.10.0/24
+
+  net-minion-lo2:
+    ipam:
+      config:
+        - subnet: 192.168.20.0/24
+
+  net-minion-lo3:
+    ipam:
+      config:
+        - subnet: 192.168.30.0/24
+
+services:
+  database:
+    image: docker.io/postgres:19.0
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - data-postgres:/var/lib/postgresql
+    command: ["postgres", "-N", "200"]
+    networks:
+      net-core:
+        ipv4_address: 192.168.1.10
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  horizon:
+    image: docker.io/opennms/horizon:37.0.0
+    sysctls:
+      net.ipv4.ping_group_range: "10001 10001"
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      OPENNMS_DBNAME: opennms
+      OPENNMS_DBUSER: opennms
+      OPENNMS_DBPASS: opennms
+      # Exclusive upper bound, so 20 allows PostgreSQL 19.x. Set for every JVM because
+      # the installer runs the check and does not read etc/opennms.properties.d.
+      JAVA_TOOL_OPTIONS: -Dopennms.postgresql.maxVersion=20
+    volumes:
+      - data-opennms:/opennms-data
+      - data-opennms-cfg:/opt/opennms/etc
+      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy
+      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay
+    networks:
+      net-core:
+        ipv4_address: 192.168.1.11
+      net-transit:
+        ipv4_address: 10.1.1.11
+    command: ["-s"]
+    ports:
+      - "8101:8101/tcp"
+      - "8980:8980/tcp"
+      - "10162:1162/udp"
+      - "61616:61616/tcp"
+    healthcheck:
+      test: ["CMD", "curl", "-fsI", "http://localhost:8980/opennms/login.jsp"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 5m
+
+  minion-lo1-1:
+    <<: *minion
+    environment:
+      <<: *minion-env
+      MINION_ID: minion-lo1-1
+      MINION_LOCATION: location-1
+    networks:
+      net-minion-lo1:
+        ipv4_address: 192.168.10.11
+      net-transit:
+        ipv4_address: 10.1.1.111
+    ports:
+      - "8111:8201/tcp"
+
+  minion-lo1-2:
+    <<: *minion
+    environment:
+      <<: *minion-env
+      MINION_ID: minion-lo1-2
+      MINION_LOCATION: location-1
+    networks:
+      net-minion-lo1:
+        ipv4_address: 192.168.10.12
+      net-transit:
+        ipv4_address: 10.1.1.112
+    ports:
+      - "8112:8201/tcp"
+
+  minion-lo1-3:
+    <<: *minion
+    environment:
+      <<: *minion-env
+      MINION_ID: minion-lo1-3
+      MINION_LOCATION: location-1
+    networks:
+      net-minion-lo1:
+        ipv4_address: 192.168.10.13
+      net-transit:
+        ipv4_address: 10.1.1.113
+    ports:
+      - "8113:8201/tcp"
+
+  minion-lo2-1:
+    <<: *minion
+    environment:
+      <<: *minion-env
+      MINION_ID: minion-lo2-1
+      MINION_LOCATION: location-2
+    networks:
+      net-minion-lo2:
+        ipv4_address: 192.168.20.11
+      net-transit:
+        ipv4_address: 10.1.1.121
+    ports:
+      - "8121:8201/tcp"
+
+  minion-lo2-2:
+    <<: *minion
+    environment:
+      <<: *minion-env
+      MINION_ID: minion-lo2-2
+      MINION_LOCATION: location-2
+    networks:
+      net-minion-lo2:
+        ipv4_address: 192.168.20.12
+      net-transit:
+        ipv4_address: 10.1.1.122
+    ports:
+      - "8122:8201/tcp"
+
+  minion-lo3-1:
+    <<: *minion
+    environment:
+      <<: *minion-env
+      MINION_ID: minion-lo3-1
+      MINION_LOCATION: location-3
+    networks:
+      net-minion-lo3:
+        ipv4_address: 192.168.30.11
+      net-transit:
+        ipv4_address: 10.1.1.131
+    ports:
+      - "8131:8201/tcp"

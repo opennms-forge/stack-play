@@ -1,6 +1,14 @@
 .DS_Store
 .*.swp
-docker-compose.override.yaml
+compose.override.yml
+
+# Downloaded by full-stack/compose.yml
+full-stack/container-fs/horizon/opt/opennms/deploy/*.kar*
+
+# AI tools
+_bmad-output/
+_bmad/
+openspec/
 
 # Eclipse
 .classpath

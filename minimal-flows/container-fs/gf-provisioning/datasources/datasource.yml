@@ -33,7 +33,7 @@ datasources:
     secureJsonData:
       basicAuthPassword: admin
   - name: postgres
-    type: postgres
+    type: grafana-postgresql-datasource
     access: proxy
     database: opennms
     url: database:5432
@@ -41,7 +41,7 @@ datasources:
     secureJsonData:
       password: postgres
     jsonData:
-      postgresVersion: 1200
+      postgresVersion: 1900
       sslmode: disable
       tlsAuth: false
       tlsSkipVerify: true

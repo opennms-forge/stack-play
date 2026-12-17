@@ -1,0 +1,14 @@
+---
+volumes:
+  data-activemq: {}
+
+services:
+  activemq:
+    image: docker.io/apache/activemq:5.19.12
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+    volumes:
+      - data-activemq:/opt/apache-activemq/data
+      - ./container-fs/activemq.xml:/opt/apache-activemq/conf/activemq.xml
+    ports:
+      - "61616:61616/tcp"

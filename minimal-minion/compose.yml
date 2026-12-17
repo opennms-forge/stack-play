@@ -1,0 +1,84 @@
+---
+volumes:
+  data-postgres: {}
+  data-opennms: {}
+  data-opennms-cfg: {}
+
+services:
+  database:
+    image: docker.io/postgres:19.0
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - data-postgres:/var/lib/postgresql
+    command: ["postgres", "-N", "200"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  horizon:
+    image: docker.io/opennms/horizon:37.0.0
+    sysctls:
+      net.ipv4.ping_group_range: "10001 10001"
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      OPENNMS_DBNAME: opennms
+      OPENNMS_DBUSER: opennms
+      OPENNMS_DBPASS: opennms
+      # Exclusive upper bound, so 20 allows PostgreSQL 19.x. Set for every JVM because
+      # the installer runs the check and does not read etc/opennms.properties.d.
+      JAVA_TOOL_OPTIONS: -Dopennms.postgresql.maxVersion=20
+    volumes:
+      - data-opennms:/opennms-data
+      - data-opennms-cfg:/opt/opennms/etc
+      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy
+      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay
+    command: ["-s"]
+    ports:
+      - "8101:8101/tcp"
+      - "8980:8980/tcp"
+      - "10162:1162/udp"
+      - "61616:61616/tcp"
+    healthcheck:
+      test: ["CMD", "curl", "-fsI", "http://localhost:8980/opennms/login.jsp"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 5m
+
+  minion:
+    image: docker.io/opennms/minion:37.0.0
+    sysctls:
+      net.ipv4.ping_group_range: "10001 10001"
+    depends_on:
+      horizon:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      JAVA_MIN_MEM: 512M
+      JAVA_MAX_MEM: 2048M
+      MINION_ID: minion-01
+      MINION_LOCATION: minion-location
+      OPENNMS_BROKER_URL: failover:tcp://horizon:61616
+    command: ["-f"]
+    healthcheck:
+      test: ["CMD", "/health.sh"]
+      interval: 15s
+      timeout: 20s
+      retries: 10
+      start_period: 3m
+    ports:
+      - "8201:8201/tcp"
+      - "1162:1162/udp"
+      - "1514:1514/udp"

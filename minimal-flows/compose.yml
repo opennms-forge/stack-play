@@ -1,0 +1,114 @@
+---
+volumes:
+  data-postgres: {}
+  data-opennms: {}
+  data-opennms-cfg: {}
+  data-grafana: {}
+  data-es01: {}
+
+services:
+  database:
+    image: docker.io/postgres:19.0
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - data-postgres:/var/lib/postgresql
+    command: ["postgres", "-N", "200"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  es01:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      discovery.type: single-node
+      node.name: es-node-01
+      xpack.security.enabled: "false"
+      search.max_buckets: 250000
+    ports:
+      - "9200:9200/tcp"
+      - "9300:9300/tcp"
+    volumes:
+      - data-es01:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:9200/_cluster/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 1m
+
+  horizon:
+    image: docker.io/opennms/horizon:37.0.0
+    sysctls:
+      net.ipv4.ping_group_range: "10001 10001"
+    depends_on:
+      database:
+        condition: service_healthy
+      es01:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      OPENNMS_DBNAME: opennms
+      OPENNMS_DBUSER: opennms
+      OPENNMS_DBPASS: opennms
+      # Exclusive upper bound, so 20 allows PostgreSQL 19.x. Set for every JVM because
+      # the installer runs the check and does not read etc/opennms.properties.d.
+      JAVA_TOOL_OPTIONS: -Dopennms.postgresql.maxVersion=20
+    volumes:
+      - data-opennms:/opennms-data
+      - data-opennms-cfg:/opt/opennms/etc
+      - ./container-fs/opt/opennms/deploy:/opt/opennms/deploy
+      - ./container-fs/opt/opennms-overlay:/opt/opennms-overlay
+    command: ["-s"]
+    ports:
+      - "8101:8101/tcp"
+      - "8980:8980/tcp"
+      - "162:1162/udp"
+      - "9999:9999/udp"
+    healthcheck:
+      test: ["CMD", "curl", "-fsI", "http://localhost:8980/opennms/login.jsp"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 5m
+
+  grafana:
+    image: docker.io/grafana/grafana:13.4.0
+    depends_on:
+      horizon:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_PLUGINS_PREINSTALL_SYNC: opennms-opennms-app
+    volumes:
+      - data-grafana:/var/lib/grafana
+      - ./container-fs/gf-provisioning:/etc/grafana/provisioning
+    ports:
+      - "3000:3000/tcp"
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.6.0
+    depends_on:
+      es01:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      ELASTICSEARCH_HOSTS: http://es01:9200
+    ports:
+      - "5601:5601/tcp"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:5601/api/status"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 1m

@@ -1,0 +1,16 @@
+---
+volumes:
+  data-grafana: {}
+
+services:
+  grafana:
+    image: docker.io/grafana/grafana:13.4.0
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      GF_SECURITY_ADMIN_PASSWORD: mypass
+      GF_PLUGINS_PREINSTALL_SYNC: opennms-opennms-app
+    volumes:
+      - data-grafana:/var/lib/grafana
+      - ./provisioning:/etc/grafana/provisioning
+    ports:
+      - "3000:3000/tcp"
