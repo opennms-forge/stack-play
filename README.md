@@ -24,16 +24,13 @@ Remove a stack including its data with `docker compose down -v`.
 ## Versions
 
 The stacks run OpenNMS Horizon and Minion 37.0.0 with PostgreSQL 19.
-Two stacks differ:
-
-* `minimal-bmp` uses PostgreSQL 18, because TimescaleDB has no PostgreSQL 19 image yet.
-* `victorialogs-e2e-lab` needs a Horizon image built from a branch, see its [README](victorialogs-e2e-lab/README.md).
+The exception is `minimal-bmp`, which uses PostgreSQL 18 because TimescaleDB has no PostgreSQL 19 image yet.
 
 Each `compose.yml` pins its container images to exact version tags.
 To run a different version, change the tag there or [override it](#use-a-different-image).
 
 The containers use the time zone UTC.
-Set `TIMEZONE` to change it, except in `grafana-flow-stack` and `victorialogs-e2e-lab`, which are fixed to UTC:
+Set `TIMEZONE` to change it, except in `grafana-flow-stack`, which is fixed to UTC:
 
 ```bash
 TIMEZONE=Europe/Berlin docker compose up -d
