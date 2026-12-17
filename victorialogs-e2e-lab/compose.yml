@@ -2,11 +2,11 @@
 # See README.md for build and run instructions.
 services:
   database:
-    image: postgres:16
+    image: postgres:19
     environment:
       POSTGRES_PASSWORD: postgres
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
       interval: 5s
       retries: 12
 
@@ -19,6 +19,7 @@ services:
       - "127.0.0.1:9428:9428"
 
   opennms:
+    # Branch build, see README.md. Release 37.0.0 does not include VictoriaLogs persistence.
     image: opennms/horizon:37.0.0-SNAPSHOT
     depends_on:
       database:
@@ -36,6 +37,9 @@ services:
       OPENNMS_DBNAME: opennms
       OPENNMS_DBUSER: opennms
       OPENNMS_DBPASS: opennms
+      # Exclusive upper bound, so 20 allows PostgreSQL 19.x. Set for every JVM because
+      # the installer runs the check and does not read etc/opennms.properties.d.
+      JAVA_TOOL_OPTIONS: -Dopennms.postgresql.maxVersion=20
     volumes:
       - ./overlay/etc:/opt/opennms-etc-overlay
     ports:
@@ -48,13 +52,12 @@ services:
       retries: 40
 
   grafana:
-    image: grafana/grafana-oss:latest
+    image: grafana/grafana:13.3.3
     environment:
       TZ: UTC
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin
-      GF_INSTALL_PLUGINS: opennms-opennms-app,victoriametrics-logs-datasource
-      GF_FEATURE_TOGGLES_ENABLE: nestedFolders
+      GF_PLUGINS_PREINSTALL_SYNC: opennms-opennms-app,victoriametrics-logs-datasource
     volumes:
       - data-grafana:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning
@@ -63,7 +66,7 @@ services:
       - "3001:3000"
 
   nl6:
-    image: ghcr.io/labmonkeys-space/nl6:latest
+    image: ghcr.io/labmonkeys-space/nl6:v0.41.0
     cap_add:
       - NET_ADMIN
       - SYS_ADMIN
@@ -76,7 +79,7 @@ services:
   # The route dies with every opennms restart - rerun this afterwards:
   #   docker compose run --rm addroute
   addroute:
-    image: alpine
+    image: alpine:3.25.1
     profiles: [tools]
     network_mode: service:opennms
     cap_add:

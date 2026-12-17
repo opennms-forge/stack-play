@@ -1,0 +1,65 @@
+---
+volumes:
+  data-postgres: {}
+  data-opennms: {}
+  data-opennms-cfg: {}
+
+services:
+  # Watchtower only acts when the image behind a tag changes, so run this stack with a
+  # floating tag: ONMS_VERSION=bleeding docker compose up -d
+  watchtower:
+    image: ${DOCKER_REGISTRY:-docker.io}/nickfedor/watchtower:${WATCHTOWER_VERSION:-1.25.1}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: ["--label-enable", "--interval", "30", "--debug"]
+
+  database:
+    image: ${DOCKER_REGISTRY:-docker.io}/postgres:${POSTGRES_VERSION:-19}
+    environment:
+      TZ: ${TIMEZONE:-America/New_York}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - data-postgres:/var/lib/postgresql
+    command: ["postgres", "-N", "200"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  horizon:
+    image: ${DOCKER_REGISTRY:-docker.io}/${DOCKER_ORG:-opennms}/${HORIZON_OCI:-horizon}:${ONMS_VERSION:-37.0.0}
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+    sysctls:
+      net.ipv4.ping_group_range: "10001 10001"
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-America/New_York}
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      OPENNMS_DBNAME: opennms
+      OPENNMS_DBUSER: opennms
+      OPENNMS_DBPASS: opennms
+      # Exclusive upper bound, so 20 allows PostgreSQL 19.x. Set for every JVM because
+      # the installer runs the check and does not read etc/opennms.properties.d.
+      JAVA_TOOL_OPTIONS: -Dopennms.postgresql.maxVersion=20
+    volumes:
+      - data-opennms:/opennms-data
+      - data-opennms-cfg:/opt/opennms/etc
+    command: ["-s"]
+    ports:
+      - "8101:8101/tcp"
+      - "8980:8980/tcp"
+      - "10162:1162/udp"
+    healthcheck:
+      test: ["CMD", "curl", "-fsI", "http://localhost:8980/opennms/login.jsp"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 5m

@@ -1,0 +1,86 @@
+---
+volumes:
+  data-postgres: {}
+  data-opennms: {}
+  data-opennms-cfg: {}
+
+services:
+  database:
+    image: ${DOCKER_REGISTRY:-docker.io}/postgres:${POSTGRES_VERSION:-19}
+    environment:
+      TZ: ${TIMEZONE:-America/New_York}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - data-postgres:/var/lib/postgresql
+    command: ["postgres", "-N", "200"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  horizon:
+    image: ${DOCKER_REGISTRY:-docker.io}/${DOCKER_ORG:-opennms}/${HORIZON_OCI:-horizon}:${ONMS_VERSION:-37.0.0}
+    sysctls:
+      net.ipv4.ping_group_range: "10001 10001"
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-America/New_York}
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      OPENNMS_DBNAME: opennms
+      OPENNMS_DBUSER: opennms
+      OPENNMS_DBPASS: opennms
+      # Exclusive upper bound, so 20 allows PostgreSQL 19.x. Set for every JVM because
+      # the installer runs the check and does not read etc/opennms.properties.d.
+      JAVA_TOOL_OPTIONS: -Dopennms.postgresql.maxVersion=20
+      CORE_SERVICE_TRAPD_ENABLED: "false"
+    volumes:
+      - data-opennms:/opennms-data
+      - data-opennms-cfg:/opt/opennms/etc
+      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy
+      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay
+    command: ["-s"]
+    ports:
+      - "8101:8101/tcp"
+      - "8980:8980/tcp"
+      - "8990:8990/tcp"
+    healthcheck:
+      test: ["CMD", "curl", "-fsI", "http://localhost:8980/opennms/login.jsp"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 5m
+
+  minion:
+    image: ${DOCKER_REGISTRY:-docker.io}/${DOCKER_ORG:-opennms}/${MINION_OCI:-minion}:${ONMS_VERSION:-37.0.0}
+    sysctls:
+      net.ipv4.ping_group_range: "10001 10001"
+    depends_on:
+      horizon:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-America/New_York}
+      JAVA_MIN_MEM: 512M
+      JAVA_MAX_MEM: 2048M
+      MINION_ID: minion-01
+      MINION_LOCATION: minion-location
+      MINION_IPC: grpc
+      IPC_GRPC_HOST: horizon
+      IPC_GRPC_PORT: 8990
+    command: ["-f"]
+    healthcheck:
+      test: ["CMD", "/health.sh"]
+      interval: 15s
+      timeout: 20s
+      retries: 10
+      start_period: 3m
+    ports:
+      - "8201:8201/tcp"
+      - "162:1162/udp"
+      - "514:1514/udp"

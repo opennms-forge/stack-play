@@ -1,50 +1,87 @@
 # stack-play
-This repository has some docker-compose container stacks for local labs or for playgrounds to test things out.
-We use here just very basics to get a stack up and running nothing for productions.
 
-If you want to look for more advanced production ready deployments with Kubernetes, please look at our [OpenNMS Kubernetes](https://github.com/OpenNMS/opennms-drift-kubernetes) repository.
+Docker Compose stacks for local labs and for trying things out.
+They cover the basics to get a stack up and running and are not meant for production.
+
+For production-ready deployments with Kubernetes, see [OpenNMS Kubernetes](https://github.com/OpenNMS/opennms-drift-kubernetes).
 
 ## Usage
 
-By default we use bleeding container images from latest SNAPSHOT.
-The OCI images are downloaded from [DockerHub](https://hub.docker.com/u/opennms).
-
-There are two ways how you can tweak the settings.
-The compose file can inherent environment variables for things like time zone, container tags.
-You can also use the `docker-compose.override.yaml` option to customize the service stacks.
-
-You can  edit the image-cfg.env file and source it with:
+You need Docker with the Compose plugin v2 or later.
+Each directory is a self-contained stack.
+Change into it and start it:
 
 ```bash
-source images-cfg.env
-```
-It sets the environment variables and you can spinup the stacks with the versions as specified.
-
-Another way is using the `docker-compose.override.yaml`.
-Here an example if you want to run an OCI image from our CircleCI pipeline instead the ones published to DockerHub.
-
-Change into a stack directory you want.
-
-```
-cd minimal-flows
+cd minimal-horizon
+docker compose up -d --wait
 ```
 
-Download a `horizon.oci` artifact from a branch from [CircleCI](https://app.circleci.com/pipelines/github/OpenNMS/opennms) which is created from the `horizon-rpm-build` job.
-Load the OCI image into your docker environment with `docker image load -i horizon.oci`, it will be loaded with the tag `horizon:latest`.
+The web UI is available at <http://localhost:8980/opennms> with the login `admin`/`admin`.
+Stacks publish the same host ports, so run one at a time.
 
-Create a `docker-compose.override.yaml` and override the image tag for the horizon service:
+Remove a stack including its data with `docker compose down -v`.
 
+## Versions
+
+The stacks run OpenNMS Horizon and Minion 37.0.0 with PostgreSQL 19.
+Two stacks differ:
+
+* `minimal-bmp` uses PostgreSQL 18, because TimescaleDB has no PostgreSQL 19 image yet.
+* `victorialogs-e2e-lab` needs a Horizon image built from a branch, see its [README](victorialogs-e2e-lab/README.md).
+
+Image tags are set as defaults in each `compose.yml` and can be changed with environment variables:
+
+```bash
+ONMS_VERSION=bleeding docker compose up -d
 ```
-vi docker-compose.override.yaml
+
+To change several at once, edit `images-cfg.env` and pass it to Compose:
+
+```bash
+docker compose --env-file ../images-cfg.env up -d
 ```
+
+### PostgreSQL 19
+
+Horizon 37.0.0 accepts PostgreSQL versions from 14.0 up to, but not including, the value of `opennms.postgresql.maxVersion`.
+The default is `19.0`, which rejects PostgreSQL 19.
+The stacks set it to `20`.
+
+The property is passed with `JAVA_TOOL_OPTIONS`.
+A file in `etc/opennms.properties.d` has no effect, because the installer runs the version check and does not read that directory.
+
+## Upgrading existing stacks
+
+Earlier versions of these stacks used PostgreSQL 15 and configured Horizon and Minion with confd.
+Their volumes do not work with the current stacks.
+If you don't need the data, remove the volumes before you pull this version:
+
+```bash
+docker compose down -v
+```
+
+If you need the data, export the database with `pg_dump` from the old stack first.
+
+Horizon and Minion 37 no longer read `horizon-config.yaml` and `minion-config.yaml`.
+Minion refuses to start if `minion-config.yaml` is mounted.
+Use environment variables or files in the `etc` overlay directory instead.
+
+## Use a local image
+
+Use a `compose.override.yml` to customize a stack without changing `compose.yml`.
+This example runs an OCI image from the CircleCI pipeline instead of one from DockerHub.
+
+Download a `horizon.oci` artifact from a branch in [CircleCI](https://app.circleci.com/pipelines/github/OpenNMS/opennms).
+The `horizon-rpm-build` job creates it.
+Load it with `docker image load -i horizon.oci`, which adds the tag `horizon:latest`.
+
+Create a `compose.override.yml` in the stack directory:
 
 ```yaml
 ---
-version: '3'
 services:
   horizon:
     image: horizon:latest
 ```
 
-Spin up the stack with `docker-compose up -d`.
-The container image directive is now overriden with using your local horizon:latest image tag instead of downloading the one from DockerHub.
+Start the stack with `docker compose up -d`.

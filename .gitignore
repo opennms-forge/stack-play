@@ -1,6 +1,11 @@
 .DS_Store
 .*.swp
-docker-compose.override.yaml
+compose.override.yml
+
+# AI tools
+_bmad-output/
+_bmad/
+openspec/
 
 # Eclipse
 .classpath

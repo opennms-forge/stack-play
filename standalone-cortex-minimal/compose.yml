@@ -1,0 +1,27 @@
+---
+volumes:
+  data-cortex: {}
+  data-grafana: {}
+
+services:
+  cortex:
+    image: ${DOCKER_REGISTRY:-docker.io}/cortexproject/cortex:${CORTEX_VERSION:-v1.13.0}
+    volumes:
+      - data-cortex:/tmp/cortex
+      - ./single-process-config.yaml:/etc/single-process-config.yaml
+    command: ["-config.file=/etc/single-process-config.yaml"]
+    ports:
+      - "9009:9009/tcp"
+      - "9095:9095/tcp"
+
+  grafana:
+    image: ${DOCKER_REGISTRY:-docker.io}/grafana/grafana:${GRAFANA_VERSION:-13.3.3}
+    environment:
+      TZ: ${TIMEZONE:-America/New_York}
+      GF_SECURITY_ADMIN_PASSWORD: mypass
+      GF_PLUGINS_PREINSTALL_SYNC: opennms-opennms-app
+    volumes:
+      - data-grafana:/var/lib/grafana
+      - ./opennms-app.yaml:/etc/grafana/provisioning/plugins/opennms-app.yaml
+    ports:
+      - "3000:3000/tcp"

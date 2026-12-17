@@ -1,7 +1,7 @@
 # Test Environment for Grafana
 
-1. edit `docker-compose.yaml` and change `GF_INSTALL_PLUGINS` to point to the Helm plugin you want to use
-2. run `docker-compose up` to launch OpenNMS Horizon and related tools
+1. edit `compose.yml` and change `GF_PLUGINS_PREINSTALL_SYNC` to the version of the OpenNMS plugin you want to use, for example `opennms-opennms-app@12.0.2`
+2. run `docker compose up` to launch OpenNMS Horizon and related tools
 3. wait until http://localhost:8980/opennms/ works
 4. make sure JDK11 is in your path: `export PATH=/path/to/jdk11/java/home/bin:$PATH`
 5. `cd` to the `flow-test` directory and run `./populate-test-config.sh`

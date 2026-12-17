@@ -1,10 +1,14 @@
 # Usage
 
-You have to compile first the OpenNMS Cortex Time Series plugin from [here](https://github.com/OpenNMS/opennms-cortex-tss-plugin).
-The build artifact is a KAR file in `opennms-cortex-tss-plugin/assembly/kar/target/opennms-cortex-tss-plugin.kar`.
+The KAR file in this repository is an empty placeholder.
+Download the [OpenNMS Cortex Time Series plugin](https://github.com/OpenNMS/opennms-cortex-tss-plugin) before you start the stack:
 
-Copy the KAR file in `./container-fs/horizon/opt/opennms/deploy/opennms-cortex-tss-plugin.kar`
-Start the stack with `docker-compose up -d` and the feature opennms-plugin-cortex-tss should be started automatically via the features boot configuration:
+```bash
+curl -fL -o container-fs/horizon/opt/opennms/deploy/opennms-cortex-tss-plugin.kar \
+  https://github.com/OpenNMS/opennms-cortex-tss-plugin/releases/download/v2.0.6/opennms-cortex-tss-plugin.kar
+```
+
+Start the stack with `docker compose up -d` and the feature opennms-plugin-cortex-tss should be started automatically via the features boot configuration:
 
 ```
 ssh admin@karaflocal -p 8101 "feature:list | grep opennms-plugins-cortex-tss"
