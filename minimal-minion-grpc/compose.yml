@@ -84,5 +84,5 @@ services:
       start_period: 3m
     ports:
       - "8201:8201/tcp"
-      - "162:1162/udp"
-      - "514:1514/udp"
+      - "1162:1162/udp"
+      - "1514:1514/udp"

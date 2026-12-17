@@ -65,7 +65,7 @@ services:
       - ./container-fs/core/etc-overlay:/opt/opennms-etc-overlay:z
     command: ["-s"]
     ports:
-      - "162:1162/udp"
+      - "1162:1162/udp"
       - "8101:8101/tcp"
       - "8980:8980/tcp"
       - "9999:9999/udp"
