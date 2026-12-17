@@ -62,7 +62,7 @@ services:
       # the installer runs the check and does not read etc/opennms.properties.d.
       JAVA_TOOL_OPTIONS: -Dopennms.postgresql.maxVersion=20
     volumes:
-      - ./container-fs/core/etc-overlay:/opt/opennms-etc-overlay
+      - ./container-fs/core/etc-overlay:/opt/opennms-etc-overlay:z
     command: ["-s"]
     ports:
       - "162:1162/udp"
@@ -93,7 +93,7 @@ services:
       GF_PLUGINS_PREINSTALL_SYNC: opennms-opennms-app
     volumes:
       - data-grafana:/var/lib/grafana
-      - ./container-fs/grafana/provisioning:/etc/grafana/provisioning
+      - ./container-fs/grafana/provisioning:/etc/grafana/provisioning:z
     ports:
       - "3000:3000/tcp"
 

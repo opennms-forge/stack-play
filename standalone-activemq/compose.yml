@@ -9,6 +9,6 @@ services:
       TZ: ${TIMEZONE:-UTC}
     volumes:
       - data-activemq:/opt/apache-activemq/data
-      - ./container-fs/activemq.xml:/opt/apache-activemq/conf/activemq.xml
+      - ./container-fs/activemq.xml:/opt/apache-activemq/conf/activemq.xml:z
     ports:
       - "61616:61616/tcp"

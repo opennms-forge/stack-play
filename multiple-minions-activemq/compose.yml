@@ -94,8 +94,8 @@ services:
     volumes:
       - data-opennms:/opennms-data
       - data-opennms-cfg:/opt/opennms/etc
-      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy
-      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay
+      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy:z
+      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay:z
     networks:
       net-core:
         ipv4_address: 192.168.1.11

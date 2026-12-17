@@ -41,8 +41,8 @@ services:
     volumes:
       - data-opennms:/opennms-data
       - data-opennms-cfg:/opt/opennms/etc
-      - ./container-fs/opt/opennms/deploy:/opt/opennms/deploy
-      - ./container-fs/opt/opennms-overlay:/opt/opennms-overlay
+      - ./container-fs/opt/opennms/deploy:/opt/opennms/deploy:z
+      - ./container-fs/opt/opennms-overlay:/opt/opennms-overlay:z
     command: ["-s"]
     ports:
       - "8101:8101/tcp"   # SSH Horizon Karaf shell

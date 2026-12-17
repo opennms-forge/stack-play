@@ -67,8 +67,8 @@ services:
     volumes:
       - data-opennms:/opennms-data
       - data-opennms-cfg:/opt/opennms/etc
-      - ./container-fs/opt/opennms/deploy:/opt/opennms/deploy
-      - ./container-fs/opt/opennms-overlay:/opt/opennms-overlay
+      - ./container-fs/opt/opennms/deploy:/opt/opennms/deploy:z
+      - ./container-fs/opt/opennms-overlay:/opt/opennms-overlay:z
     command: ["-s"]
     ports:
       - "8101:8101/tcp"
@@ -93,7 +93,7 @@ services:
       GF_PLUGINS_PREINSTALL_SYNC: opennms-opennms-app
     volumes:
       - data-grafana:/var/lib/grafana
-      - ./container-fs/gf-provisioning:/etc/grafana/provisioning
+      - ./container-fs/gf-provisioning:/etc/grafana/provisioning:z
     ports:
       - "3000:3000/tcp"
 

@@ -89,7 +89,7 @@ services:
       KAR_URL: https://github.com/OpenNMS-Plugins/opennms-prometheus-remotewrite-plugin/releases/download/v2.2.0/opennms-prometheus-remotewrite-plugin.kar
       KAR_SHA256: 258e674214d5e13962c899c835b69a710b3b4cc93487544622241b96515cc97e
     volumes:
-      - ./container-fs/horizon/opt/opennms/deploy:/deploy
+      - ./container-fs/horizon/opt/opennms/deploy:/deploy:z
     working_dir: /deploy
     command:
       - sh
@@ -136,8 +136,8 @@ services:
     volumes:
       - data-opennms:/opennms-data
       - data-opennms-cfg:/opt/opennms/etc
-      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy
-      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay
+      - ./container-fs/horizon/opt/opennms/deploy:/opt/opennms/deploy:z
+      - ./container-fs/horizon/opt/opennms-overlay:/opt/opennms-overlay:z
     command: ["-s"]
     ports:
       - "8101:8101/tcp"
@@ -208,7 +208,7 @@ services:
       POSTGRES_PASSWORD: opennms
       POSTGRES_DB: opennms
     volumes:
-      - ./container-fs/sentinel/etc-overlay:/opt/sentinel-etc-overlay
+      - ./container-fs/sentinel/etc-overlay:/opt/sentinel-etc-overlay:z
     command: ["-f"]
     healthcheck:
       test: ["CMD", "/health.sh"]

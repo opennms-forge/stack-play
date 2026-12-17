@@ -8,7 +8,7 @@ services:
     image: docker.io/cortexproject/cortex:v1.13.0
     volumes:
       - data-cortex:/tmp/cortex
-      - ./single-process-config.yaml:/etc/single-process-config.yaml
+      - ./single-process-config.yaml:/etc/single-process-config.yaml:z
     command: ["-config.file=/etc/single-process-config.yaml"]
     ports:
       - "9009:9009/tcp"
@@ -22,6 +22,6 @@ services:
       GF_PLUGINS_PREINSTALL_SYNC: opennms-opennms-app
     volumes:
       - data-grafana:/var/lib/grafana
-      - ./opennms-app.yaml:/etc/grafana/provisioning/plugins/opennms-app.yaml
+      - ./opennms-app.yaml:/etc/grafana/provisioning/plugins/opennms-app.yaml:z
     ports:
       - "3000:3000/tcp"

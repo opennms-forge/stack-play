@@ -11,6 +11,6 @@ services:
       GF_PLUGINS_PREINSTALL_SYNC: opennms-opennms-app
     volumes:
       - data-grafana:/var/lib/grafana
-      - ./provisioning:/etc/grafana/provisioning
+      - ./provisioning:/etc/grafana/provisioning:z
     ports:
       - "3000:3000/tcp"
