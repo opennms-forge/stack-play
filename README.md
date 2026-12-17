@@ -1,5 +1,12 @@
 # stack-play
 
+[![ci](https://github.com/opennms-forge/stack-play/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/opennms-forge/stack-play/actions/workflows/ci.yml?query=branch%3Amain)
+[![OpenNMS](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fopennms-forge%2Fstack-play%2Fmain%2Ffull-stack%2Fcompose.yml&search=opennms%2Fhorizon%3A(%5CS%2B)&replace=%241&label=OpenNMS)](full-stack/compose.yml)
+[![PostgreSQL](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fopennms-forge%2Fstack-play%2Fmain%2Ffull-stack%2Fcompose.yml&search=docker.io%2Fpostgres%3A(%5CS%2B)&replace=%241&label=PostgreSQL)](full-stack/compose.yml)
+[![Grafana](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fopennms-forge%2Fstack-play%2Fmain%2Ffull-stack%2Fcompose.yml&search=grafana%2Fgrafana%3A(%5CS%2B)&replace=%241&label=Grafana)](full-stack/compose.yml)
+[![Elasticsearch](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fopennms-forge%2Fstack-play%2Fmain%2Ffull-stack%2Fcompose.yml&search=elasticsearch%2Felasticsearch%3A(%5CS%2B)&replace=%241&label=Elasticsearch)](full-stack/compose.yml)
+[![Kafka](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Fopennms-forge%2Fstack-play%2Fmain%2Ffull-stack%2Fcompose.yml&search=apache%2Fkafka%3A(%5CS%2B)&replace=%241&label=Kafka)](full-stack/compose.yml)
+
 Docker Compose stacks for local labs and for trying things out.
 They cover the basics to get a stack up and running and are not meant for production.
 
