@@ -5,7 +5,6 @@ volumes:
   data-opennms-cfg: {}
   data-grafana: {}
   data-es01: {}
-  data-cassandra-01: {}
 
 services:
   broker:
@@ -59,29 +58,11 @@ services:
       - "9300:9300/tcp"
     volumes:
       - data-es01:/usr/share/elasticsearch/data
-      - ./container-fs/es01/plugins:/usr/share/elasticsearch/plugins
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:9200/_cluster/health"]
       interval: 10s
       timeout: 10s
       retries: 10
-      start_period: 1m
-
-  cassandra-01:
-    image: ${DOCKER_REGISTRY:-docker.io}/cassandra:${CASSANDRA_VERSION:-4.1.12}
-    environment:
-      TZ: ${TIMEZONE:-America/New_York}
-      CASSANDRA_CLUSTER_NAME: opennms-newts
-      CASSANDRA_DC: opennms-lab
-      CASSANDRA_RACK: opennms-lab-rack
-      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
-    volumes:
-      - data-cassandra-01:/var/lib/cassandra
-    healthcheck:
-      test: ["CMD", "cqlsh", "-e", "describe cluster"]
-      interval: 10s
-      timeout: 10s
-      retries: 12
       start_period: 1m
 
   horizon:
@@ -92,8 +73,6 @@ services:
       broker:
         condition: service_healthy
       database:
-        condition: service_healthy
-      cassandra-01:
         condition: service_healthy
       es01:
         condition: service_healthy
@@ -109,10 +88,6 @@ services:
       # Exclusive upper bound, so 20 allows PostgreSQL 19.x. Set for every JVM because
       # the installer runs the check and does not read etc/opennms.properties.d.
       JAVA_TOOL_OPTIONS: -Dopennms.postgresql.maxVersion=20
-      OPENNMS_TIMESERIES_STRATEGY: newts
-      REPLICATION_FACTOR: 1
-      OPENNMS_CASSANDRA_HOSTNAME: cassandra-01
-      OPENNMS_CASSANDRA_DATACENTER: opennms-lab
     volumes:
       - data-opennms:/opennms-data
       - data-opennms-cfg:/opt/opennms/etc

@@ -16,7 +16,6 @@ services:
       - "9300:9300/tcp"
     volumes:
       - data-es01:/usr/share/elasticsearch/data
-      - ./plugins:/usr/share/elasticsearch/plugins
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:9200/_cluster/health"]
       interval: 10s
