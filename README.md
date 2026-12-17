@@ -40,8 +40,18 @@ podman-compose up -d
 The command returns when the last container has started, which can be before it is healthy.
 Check the status with `podman ps -a`.
 
-If the command does not return, a container it waits for did not become healthy.
-Find that container with `podman ps -a` in a second terminal and read its log with `podman logs <name>`.
+The containers stop when you log out.
+Run `loginctl enable-linger` once to keep them running.
+
+If the command does not return, it waits for a container that did not become healthy or could not be created.
+Run `podman ps -a` in a second terminal:
+
+- An unhealthy container is listed. Read its log with `podman logs <name>`.
+- A container that is missing could not be created, for example because its image could not be pulled. The error is in the output of `podman-compose up`.
+
+Rootless Podman replaces the sender address of incoming traps, syslog messages and flows with an internal one.
+Horizon then cannot assign them to the node that sent them.
+Use Docker if you send data from real devices.
 
 Remove a stack including its data with `podman-compose down -v`.
 
@@ -104,7 +114,7 @@ In `minimal-minion-grpc`, the syslog port changed from 514 to 1514.
 Change the port on devices that send to these stacks.
 
 `full-stack` and `minimal-horizon-cortex` no longer download the RemoteWrite plugin, because it ships with Horizon.
-You can delete the downloaded `*.kar` file in `container-fs/horizon/opt/opennms/deploy`.
+Delete the downloaded `*.kar` file in `container-fs/horizon/opt/opennms/deploy`.
 
 ## Checks
 
