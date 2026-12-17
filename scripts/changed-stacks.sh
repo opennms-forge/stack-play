@@ -12,7 +12,8 @@ set -euo pipefail
 base="${1:?usage: changed-stacks.sh <base-ref>}"
 
 if git rev-parse -q --verify "$base^{commit}" > /dev/null; then
-  changed="$(git diff --name-only "$base" HEAD)"
+  # With rename detection, a file moved to another stack would not count for the old one
+  changed="$(git diff --no-renames --name-only "$base" HEAD)"
 else
   changed=Makefile
 fi

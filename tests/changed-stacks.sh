@@ -24,6 +24,8 @@ for stack in minimal-minion minimal-minion-kafka standalone-minion "$bmp"; do
   touch "$stack/compose.yml"
 done
 touch README.md Makefile
+# Git detects a rename only for files with content
+echo "some setting" > minimal-minion/moved.cfg
 git add .
 git commit -q -m base
 base="$(git rev-parse HEAD)"
@@ -60,6 +62,9 @@ expect excluded "$base" '[]'
 
 rm -r minimal-minion
 expect deleted "$base" '[]'
+
+mv minimal-minion/moved.cfg minimal-minion-kafka/moved.cfg
+expect moved "$base" '["minimal-minion","minimal-minion-kafka"]'
 
 echo x > Makefile
 expect tooling "$base" "$all"
