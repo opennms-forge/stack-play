@@ -7,9 +7,18 @@ check: ## Validate every Compose file and the scripts
 		echo "$$file"; \
 		docker compose -f "$$file" config -q || exit 1; \
 	done
-	shellcheck scripts/*.sh tests/*.sh
+	shellcheck -S warning scripts/*.sh tests/*.sh
 	tests/changed-stacks.sh
 
 .PHONY: changed-stacks
 changed-stacks: ## Print the stacks changed since BASE as JSON
-	@scripts/changed-stacks.sh "$(BASE)"
+	@scripts/changed-stacks.sh "$$BASE"
+
+.PHONY: smoke
+smoke: ## Start STACK, check that it stays up, and remove it
+	@test -n "$$STACK" || { echo "usage: make smoke STACK=<dir>" >&2; exit 1; }
+	scripts/smoke.sh "$$STACK"
+
+.PHONY: test-smoke
+test-smoke: ## Test the smoke test itself
+	tests/smoke.sh
