@@ -21,7 +21,7 @@ services:
       retries: 10
 
   kafka:
-    image: docker.io/apache/kafka:4.3.2
+    image: docker.io/apache/kafka:4.4.0
     environment:
       TZ: ${TIMEZONE:-UTC}
       KAFKA_NODE_ID: 1
