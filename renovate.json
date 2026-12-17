@@ -18,6 +18,10 @@
       ]
     },
     {
+      "groupName": "OpenSearch",
+      "matchPackageNames": ["/(^|\\/)opensearchproject\\/opensearch(-dashboards)?$/"]
+    },
+    {
       "groupName": "Grafana",
       "matchPackageNames": ["/(^|\\/)grafana\\/grafana$/"]
     },

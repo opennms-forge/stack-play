@@ -92,6 +92,11 @@ The plugin ships with Horizon since 37.0.0 and only has to be enabled, which `et
 Minion accepts NetFlow v5, NetFlow v9, IPFIX and sFlow.
 Sentinel has one adapter file per protocol in `container-fs/sentinel/etc-overlay`.
 
+## Flows in OpenSearch
+
+[`grafana-flow-stack-opensearch`](grafana-flow-stack-opensearch/README.md) is `grafana-flow-stack` with OpenSearch instead of Elasticsearch.
+Horizon can store flows in OpenSearch since version 37.
+
 ## Upgrading existing stacks
 
 Earlier versions of these stacks used PostgreSQL 15 and configured Horizon and Minion with confd.
