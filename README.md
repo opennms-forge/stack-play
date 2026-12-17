@@ -23,7 +23,7 @@ Remove a stack including its data with `docker compose down -v`.
 
 ## Versions
 
-The stacks run OpenNMS Horizon and Minion 37.0.0 with PostgreSQL 19.
+The stacks run OpenNMS Horizon, Minion and Sentinel 37.0.0 with PostgreSQL 19.
 The exception is `minimal-bmp`, which uses PostgreSQL 18 because TimescaleDB has no PostgreSQL 19 image yet.
 
 Each `compose.yml` pins its container images to exact version tags.
@@ -44,6 +44,20 @@ The stacks set it to `20`.
 
 The property is passed with `JAVA_TOOL_OPTIONS`.
 A file in `etc/opennms.properties.d` has no effect, because the installer runs the version check and does not read that directory.
+
+## The full-stack
+
+`full-stack` separates storage and flow processing from Core:
+
+- **Time series**: Core writes metrics to VictoriaMetrics with the [Prometheus RemoteWrite plugin](https://github.com/OpenNMS/opennms-cortex-tss-plugin) and reads them back from there. It does not write RRD files.
+- **Flows**: Minion receives flows on UDP port 4729 and sends them to Kafka. Sentinel consumes them and writes them to Elasticsearch. Core only queries them.
+
+The first start needs internet access.
+The `tss-plugin` service downloads the plugin, verifies its checksum and stores it in `container-fs/horizon/opt/opennms/deploy`.
+To update the plugin, delete that file and change `KAR_URL` and `KAR_SHA256` in `compose.yml`.
+
+Minion accepts NetFlow v5, NetFlow v9, IPFIX and sFlow.
+Sentinel has one adapter file per protocol in `container-fs/sentinel/etc-overlay`.
 
 ## Upgrading existing stacks
 

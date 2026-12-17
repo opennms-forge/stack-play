@@ -2,6 +2,9 @@
 .*.swp
 compose.override.yml
 
+# Downloaded by full-stack/compose.yml
+full-stack/container-fs/horizon/opt/opennms/deploy/*.kar*
+
 # AI tools
 _bmad-output/
 _bmad/
