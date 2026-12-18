@@ -4,7 +4,7 @@ volumes:
 
 services:
   activemq:
-    image: docker.io/apache/activemq:5.19.12
+    image: docker.io/apache/activemq:6.4.0
     environment:
       TZ: ${TIMEZONE:-UTC}
     volumes:
