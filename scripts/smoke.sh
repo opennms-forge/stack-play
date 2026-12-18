@@ -60,6 +60,9 @@ fail() {
   echo "Smoke test failed for $stack: $1" >&2
   "$engine" ps -a --filter "label=com.docker.compose.project=$project"
   "${compose[@]}" logs --tail 200
+  # A health check writes to the engine, not to the container log
+  containers | jq -r '.[] | select(.State.Health.Status == "unhealthy")
+    | "Last health check of \(.Name):", (.State.Health.Log[-1:][] | .Output)'
   exit 1
 }
 

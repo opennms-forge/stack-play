@@ -115,11 +115,11 @@ services:
     init: true
     command: ["sleep", "300"]
     healthcheck:
-      test: ["CMD", "false"]
+      test: ["CMD", "sh", "-c", "echo broker not reachable; exit 1"]
       interval: 2s
       retries: 2
 YML
-expect unhealthy 1 "$work/unhealthy" "the stack did not become healthy"
+expect unhealthy 1 "$work/unhealthy" "broker not reachable"
 
 stack bad-tag <<'YML'
 services:
