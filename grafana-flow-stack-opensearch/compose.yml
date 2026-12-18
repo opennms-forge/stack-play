@@ -1,0 +1,130 @@
+---
+volumes:
+  data-postgres: {}
+  data-grafana: {}
+  data-opensearch: {}
+
+services:
+  database:
+    image: docker.io/postgres:19.0
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - data-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  opensearch:
+    image: docker.io/opensearchproject/opensearch:3.10.1
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      discovery.type: single-node
+      node.name: opensearch
+      cluster.name: grafana-flow-stack-opensearch
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+    ports:
+      - "9200:9200/tcp"
+      - "9600:9600/tcp"
+    volumes:
+      - data-opensearch:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:9200/_cluster/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 1m
+
+  core:
+    image: docker.io/opennms/horizon:37.0.0
+    cap_add: ["NET_RAW"]
+    sysctls:
+      net.ipv4.ping_group_range: "10001 10001"
+    depends_on:
+      database:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      POSTGRES_HOST: database
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      OPENNMS_DBNAME: opennms
+      OPENNMS_DBUSER: opennms
+      OPENNMS_DBPASS: opennms
+      # Exclusive upper bound, so 20 allows PostgreSQL 19.x. Set for every JVM because
+      # the installer runs the check and does not read etc/opennms.properties.d.
+      JAVA_TOOL_OPTIONS: -Dopennms.postgresql.maxVersion=20
+    volumes:
+      - ./container-fs/core/etc-overlay:/opt/opennms-etc-overlay:z
+    command: ["-s"]
+    ports:
+      - "1162:1162/udp"
+      - "8101:8101/tcp"
+      - "8980:8980/tcp"
+      - "9999:9999/udp"
+    healthcheck:
+      test: ["CMD", "curl", "-fsI", "http://localhost:8980/opennms/login.jsp"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 5m
+
+  grafana:
+    image: docker.io/grafana/grafana:13.4.0
+    deploy:
+      resources:
+        limits:
+          cpus: 2.0
+          memory: 512m
+    depends_on:
+      core:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_PLUGINS_PREINSTALL_SYNC: opennms-opennms-app
+    volumes:
+      - data-grafana:/var/lib/grafana
+      - ./container-fs/grafana/provisioning:/etc/grafana/provisioning:z
+    ports:
+      - "3000:3000/tcp"
+
+  dashboards:
+    image: docker.io/opensearchproject/opensearch-dashboards:3.10.0
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+      OPENSEARCH_HOSTS: '["http://opensearch:9200"]'
+      DISABLE_SECURITY_DASHBOARDS_PLUGIN: "true"
+    ports:
+      - "5601:5601/tcp"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:5601/api/status"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 1m
+
+  # Sends test flows to Core. Start it with: docker compose run --rm flow-test
+  flow-test:
+    image: docker.io/python:3.15.3-alpine3.25
+    profiles: ["flow-test"]
+    depends_on:
+      core:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-UTC}
+    volumes:
+      - ./flow-test:/flow-test:z
+    command: ["python", "-u", "/flow-test/send_flows.py"]
