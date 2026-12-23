@@ -67,7 +67,7 @@ services:
       start_period: 1m
 
   victoriametrics:
-    image: docker.io/victoriametrics/victoria-metrics:v1.158.0
+    image: docker.io/victoriametrics/victoria-metrics:v1.159.0
     environment:
       TZ: ${TIMEZONE:-UTC}
     volumes:
