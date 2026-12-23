@@ -5,7 +5,7 @@ volumes:
 
 services:
   cortex:
-    image: docker.io/cortexproject/cortex:v1.13.0
+    image: docker.io/cortexproject/cortex:v1.22.0
     volumes:
       - data-cortex:/tmp/cortex
       - ./single-process-config.yaml:/etc/single-process-config.yaml:z
