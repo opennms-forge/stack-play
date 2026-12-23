@@ -73,7 +73,7 @@ services:
       start_period: 5m
 
   grafana:
-    image: docker.io/grafana/grafana:13.4.0
+    image: docker.io/grafana/grafana:13.4.1
     environment:
       TZ: ${TIMEZONE:-UTC}
       GF_SECURITY_ADMIN_PASSWORD: mypass

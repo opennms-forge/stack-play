@@ -78,7 +78,7 @@ services:
       start_period: 5m
 
   grafana:
-    image: docker.io/grafana/grafana:13.4.0
+    image: docker.io/grafana/grafana:13.4.1
     deploy:
       resources:
         limits:

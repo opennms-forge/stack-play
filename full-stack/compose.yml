@@ -197,7 +197,7 @@ services:
       - "8301:8301/tcp"
 
   grafana:
-    image: docker.io/grafana/grafana:13.4.0
+    image: docker.io/grafana/grafana:13.4.1
     depends_on:
       horizon:
         condition: service_healthy
